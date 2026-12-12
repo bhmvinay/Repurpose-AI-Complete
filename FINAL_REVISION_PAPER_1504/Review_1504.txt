@@ -1,0 +1,249 @@
+View Reviews
+Paper ID
+1504
+
+Paper Title
+Smart AI-Powered Content Repurposing System Platform for Digital Creators
+
+
+ Reviewer #1
+
+
+
+ Questions
+
+       2. How comprehensive and balanced is the coverage of the topic?
+       Good
+
+       3. How would you describe the technical depth of the paper?
+       Moderate
+
+       4. How well do the title and abstract correlate with the material presented in the paper?
+       Moderately Correlated
+
+       5. How clear and well-founded are the discussions presented in the paper?
+       Moderate
+
+       6. How do you rate the language used in the paper?
+       Moderate
+
+       7. Adherance to the IEEE Conference Manuscript template
+       Yes
+
+       8. How would you rate the overall organization of the paper?
+       Good
+
+       9. Novelty of the concept.
+       Good
+
+       10. Your detailed comments to the Authors.
+       The paper presents an interesting and practically relevant application of artificial
+       intelligence for automated content repurposing. The proposed platform has potential to
+       improve productivity and efficiency for digital creators by facilitating content
+       transformation across multiple digital platforms.
+
+
+       The manuscript demonstrates a promising concept and reasonable technical relevance.
+       The suggested revisions are primarily related to improving methodological clarity,
+       strengthening the experimental evaluation, and enhancing the overall presentation. The
+       authors are encouraged to address these minor suggestions before final publication.
+    1. The paper addresses a relevant and emerging research area by exploring the application
+    of artificial intelligence in automated content repurposing. The proposed platform has
+    practical significance for digital creators and content management.
+
+
+    2. The overall architecture of the proposed AI-powered platform is interesting. However,
+    the authors are encouraged to provide a more detailed explanation of the major system
+    modules and their interactions.
+
+
+    3. The manuscript should briefly elaborate on the AI and machine learning techniques
+    employed for transforming existing content into multiple formats suitable for different
+    digital platforms.
+
+
+    4. The authors are encouraged to provide additional details about the input content types
+    supported by the proposed system, such as text, images, audio, and video.
+
+
+    5. The experimental evaluation would benefit from including quantitative performance
+    metrics such as processing time, content generation accuracy, and resource utilization.
+
+
+    6. A brief comparison with existing AI-based content generation and repurposing
+    platforms would help highlight the advantages and distinctive features of the proposed
+    approach.
+
+
+    7. The authors should provide a few illustrative examples demonstrating how the original
+    content is transformed into different formats for various social media and digital
+    publishing platforms.
+
+
+    8. The manuscript would benefit from a brief discussion of content consistency, contextual
+    accuracy, and the challenges associated with maintaining the original meaning during
+    automated content transformation.
+
+
+    9. The authors should include a short discussion of ethical considerations, copyright
+    protection, data privacy, and the potential limitations of AI-generated content.
+
+
+    10. The paper is generally well organized and addresses an interesting practical
+    application. Minor improvements in grammar, technical terminology, figure quality, and
+    reference formatting would further enhance the overall presentation.
+
+
+
+Reviewer #2
+Questions
+
+   2. How comprehensive and balanced is the coverage of the topic?
+   Moderate
+
+   3. How would you describe the technical depth of the paper?
+   Good
+
+   4. How well do the title and abstract correlate with the material presented in the paper?
+   Highly Correlated
+
+   5. How clear and well-founded are the discussions presented in the paper?
+   Good
+
+   6. How do you rate the language used in the paper?
+   Moderate
+
+   7. Adherance to the IEEE Conference Manuscript template
+   Yes
+
+   8. How would you rate the overall organization of the paper?
+   Good
+
+   9. Novelty of the concept.
+   Good
+
+   10. Your detailed comments to the Authors.
+   STRENGTHS
+   1. The problem is practical, and an end-to-end system with a working interface was
+   actually built (Figs. 2-5).
+   2. The architecture, endpoints and technology stack are clearly described (Tables II-III).
+   3. There is a quantitative evaluation across five content categories, with per-category WER
+   (Table IV) and baselines for summarization and hashtags.
+   4. The authors are candid that the dashboard latency is not a controlled benchmark and
+   that caption creativity (3.9/5) needs improvement.
+
+
+   MAJOR CONCERNS
+   1. The evaluation protocol is not documented, so results cannot be judged or reproduced.
+   Missing details: where the 50 samples came from, their durations and languages, how
+   ground-truth transcripts and reference summaries were produced, which extractive
+   baseline was used, whether T5-base was fine-tuned or used off the shelf, and which
+   ROUGE variant and stemming were used. T5-base normally handles about 512 tokens, so
+   how long transcripts were chunked must be explained. ROUGE-L (0.481) is unusually close
+   to ROUGE-1 (0.512) for abstractive summaries and should be clarified. For captions, give
+   the number of raters, the rubric and agreement. For hashtags, explain how relevance was
+   judged, how many queries were used, and what the "trend-oriented index" is built from.
+   With roughly 10 samples per category, report confidence intervals or significance tests.
+2. The central claims are not measured. The paper argues for platform-specific adaptation
+and reduced manual effort, but no metric tests either. There is no check of length and
+format compliance per platform, no tone-adherence evaluation, no human preference
+against non-adapted output, and no user study or time comparison with a manual
+workflow or with existing tools (for example Opus Clip, Repurpose.io, Descript). The
+abstract's final sentence is therefore unsupported.
+
+
+3. Baselines are weak or absent. The off-the-shelf T5-base is labelled "proposed" and is
+compared only with an unspecified extractive baseline, not with BART/PEGASUS or with
+the GPT-4o already used in the pipeline. Hashtags are compared only with static keyword
+matching. Captions have no baseline at all (for example a plain prompt without platform or
+tone conditioning).
+
+
+4. Several components are shown in the results but not described in the methodology.
+These are the video analysis and 30-second key-moment summary (Figs. 3-4; how are
+moments selected, and how good are they?), the "pre-filter" used for the lower WER, the
+"content quality" score of 94/100 shown on the dashboard (Fig. 5, if I read it correctly; it is
+undefined), the embedding model used for hashtag similarity (the abstract says BERT, but
+no BERT component is described), and the source of the hashtag trend data. The optional
+text-to-video module has no evaluation of any kind (quality, time or cost).
+
+
+5. The multilingual claim is inconsistent. The conclusion says English, Kannada, Telugu
+and Hindi are supported, but there is no evaluation outside what appears to be English, and
+the methodology never mentions languages. T5-base is trained mainly on English, so it
+cannot summarize these languages (a multilingual model such as mT5 would be needed).
+Whisper's WER is also known to be considerably higher for Indian languages. Please report
+per-language results and the models used, or remove the claim.
+
+
+6. The efficiency evidence is weak. The 18.4 s figure comes from the live dashboard
+("current workload"), not a benchmark. Report input durations, hardware (GPU?),
+concurrency, a per-stage breakdown (Eq. 2 is defined but never filled in), and the API cost
+of GPT-4o and the GPU needs of Whisper large-v3. The 1.8 s per 1,000 words (CPU) and
+18.4 s figures are not reconciled. The average cosine similarity of 0.81 is uninformative
+without the embedding model and a baseline, and it does not measure faithfulness.
+Because GPT-4o writes captions and posts, factual-consistency and hallucination checks
+are needed.
+
+
+7. Novelty and positioning. The platform is built from pretrained components, so the
+contribution is integration. The gap statement ("no single implementation") ignores
+    existing commercial and open-source tools, and Table I lists only academic papers. Some
+    table entries look doubtful: Singh et al. [8] is a news-summarization paper but is credited
+    with caption generation. The table cites Djenouri [14] while the text cites [9], and [10] is
+    never cited. Recent work on LLM-based repurposing and short-form clip extraction is
+    missing.
+
+
+    8. There is no limitations or ethics discussion. Please address hallucinated or inaccurate
+    content posted under a creator's name, copyright and ownership of uploaded media,
+    disclosure of AI-generated content, privacy of unpublished content sent to a third-party
+    API, terms of service for trend data, and failure cases with examples.
+
+
+    MINOR POINTS
+    - Eqs. (1) and (3) are textbook material; use the space for evaluation details.
+    - Terminology is inconsistent ("creativity" versus "inventiveness"; "producers" for creators),
+    and "System Platform" in the title is redundant.
+    - References [3], [11] and [13] lack venue and year.
+    - Figs. 1-5 are small screenshots with unreadable text; enlarge or crop them. Report
+    summarization and hashtag results per category, as in Table IV.
+    - Some phrasing is stilted ("A clever AI-powered...", "workable basis for lessening the
+    tedious labour").
+    - State dataset and code availability.
+
+
+
+Reviewer #3
+
+
+
+Questions
+
+    2. How comprehensive and balanced is the coverage of the topic?
+    Good
+
+    3. How would you describe the technical depth of the paper?
+    Good
+
+    4. How well do the title and abstract correlate with the material presented in the paper?
+    Highly Correlated
+
+    5. How clear and well-founded are the discussions presented in the paper?
+    Good
+
+    6. How do you rate the language used in the paper?
+    Good
+
+    7. Adherance to the IEEE Conference Manuscript template
+    Yes
+
+    8. How would you rate the overall organization of the paper?
+Good
+
+9. Novelty of the concept.
+Moderate
+
+10. Your detailed comments to the Authors.
+good work
+

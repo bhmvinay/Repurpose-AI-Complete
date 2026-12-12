@@ -1,0 +1,399 @@
+PASS_1_RETURN=0
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex.fmt)
+ restricted \write18 enabled.
+entering extended mode
+(FINAL_REVISED_PAPER.tex
+LaTeX2e <2023-11-01> patch level 1
+L3 programming layer <2024-01-04>
+(C:\Program Files\MiKTeX\tex/latex/ieeetran\IEEEtran.cls
+Document Class: IEEEtran 2015/08/26 V1.8b by Michael Shell
+-- See the "IEEEtran_HOWTO" manual for usage information.
+-- http://www.michaelshell.org/tex/ieeetran/
+(C:\Program Files\MiKTeX\tex/latex/psnfss\ot1ptm.fd)
+-- Using 8.5in x 11in (letter) paper.
+-- Using PDF output.
+-- This is a 10 point document.
+)
+** ATTENTION: Overriding command lockouts (line 2).
+(C:\Program Files\MiKTeX\tex/latex/cite\cite.sty)
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsmath.sty
+For additional information on amsmath, use the `?' option.
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amstext.sty
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsgen.sty))
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsbsy.sty)
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsopn.sty))
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\amssymb.sty
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\amsfonts.sty))
+ (C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/graphics\graphicx.sty
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/graphics\keyval.sty)
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/graphics\graphics.sty
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/graphics\trig.sty)
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/graphics-cfg\graphics.c
+fg)
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/graphics-def\pdftex.def
+))) (C:\Program Files\MiKTeX\tex/latex/booktabs\booktabs.sty)
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/tools\array.sty)
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/url\url.sty)
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/tools\tabularx.sty)
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\hyperref.sty
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/generic/iftex\iftex.sty)
+(C:\Program Files\MiKTeX\tex/generic/infwarerr\infwarerr.sty)
+(C:\Program Files\MiKTeX\tex/latex/kvsetkeys\kvsetkeys.sty)
+(C:\Program Files\MiKTeX\tex/generic/kvdefinekeys\kvdefinekeys.sty)
+(C:\Program Files\MiKTeX\tex/generic/pdfescape\pdfescape.sty
+(C:\Program Files\MiKTeX\tex/generic/ltxcmds\ltxcmds.sty)
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/generic/pdftexcmds\pdftexcmds
+.sty)) (C:\Program Files\MiKTeX\tex/latex/hycolor\hycolor.sty)
+(C:\Program Files\MiKTeX\tex/latex/letltxmacro\letltxmacro.sty)
+(C:\Program Files\MiKTeX\tex/latex/auxhook\auxhook.sty)
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\nameref.sty
+(C:\Program Files\MiKTeX\tex/latex/refcount\refcount.sty)
+(C:\Program Files\MiKTeX\tex/generic/gettitlestring\gettitlestring.sty
+(C:\Program Files\MiKTeX\tex/latex/kvoptions\kvoptions.sty)))
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/etoolbox\etoolbox.sty)
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\pd1enc.def)
+(C:\Program Files\MiKTeX\tex/generic/intcalc\intcalc.sty)
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\puenc.def)
+(C:\Program Files\MiKTeX\tex/generic/bitset\bitset.sty
+(C:\Program Files\MiKTeX\tex/generic/bigintcalc\bigintcalc.sty))
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/base\atbegshi-ltx.sty))
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\hpdftex.def
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/base\atveryend-ltx.sty)
+(C:\Program Files\MiKTeX\tex/latex/rerunfilecheck\rerunfilecheck.sty
+(C:\Program Files\MiKTeX\tex/generic/uniquecounter\uniquecounter.sty)))
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/l3backend\l3backend-pdf
+tex.def) (FINAL_REVISED_PAPER.aux)
+-- Lines per column: 56 (exact).
+
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/context/base/mkii\supp-pdf.mk
+ii
+[Loading MPS to PDF converter (version 2006.09.02).]
+)
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/epstopdf-pkg\epstopdf-b
+ase.sty
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/00miktex\epstopdf-sys.c
+fg)) (FINAL_REVISED_PAPER.out) (FINAL_REVISED_PAPER.out)
+
+LaTeX Warning: Citation `vaswani2017' on page 1 undefined on input line 57.
+
+
+LaTeX Warning: Citation `devlin2019' on page 1 undefined on input line 57.
+
+
+LaTeX Warning: Citation `brown2020' on page 1 undefined on input line 57.
+
+
+LaTeX Warning: Citation `raffel2020' on page 1 undefined on input line 57.
+
+
+LaTeX Warning: Citation `radford2022' on page 1 undefined on input line 57.
+
+
+LaTeX Warning: Citation `lin2004' on page 1 undefined on input line 60.
+
+
+LaTeX Warning: Citation `wang2021' on page 1 undefined on input line 60.
+
+
+LaTeX Warning: Citation `khansurvey2023' on page 1 undefined on input line 60.
+
+
+LaTeX Warning: Citation `aswin2021' on page 1 undefined on input line 63.
+
+
+LaTeX Warning: Citation `wu2025' on page 1 undefined on input line 63.
+
+
+LaTeX Warning: Citation `melnik2024' on page 1 undefined on input line 63.
+
+[1{C:/Users/bhmvi/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}{C:/Users/bh
+mvi/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/base/8r.enc}]
+
+LaTeX Warning: Citation `opusclip' on page 2 undefined on input line 66.
+
+
+LaTeX Warning: Citation `repurposeio' on page 2 undefined on input line 66.
+
+
+LaTeX Warning: Citation `descript' on page 2 undefined on input line 66.
+
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\umsa.fd)
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\umsb.fd)
+
+LaTeX Warning: Citation `radford2022' on page 2 undefined on input line 79.
+
+
+LaTeX Warning: Citation `aswin2021' on page 2 undefined on input line 80.
+
+
+LaTeX Warning: Citation `wu2025' on page 2 undefined on input line 81.
+
+
+LaTeX Warning: Citation `opusclip' on page 2 undefined on input line 82.
+
+
+LaTeX Warning: Citation `repurposeio' on page 2 undefined on input line 83.
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 83--83
+[]|\OT1/ptm/m/n/9 Repurpose.io
+
+LaTeX Warning: Citation `descript' on page 2 undefined on input line 84.
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 97--98
+[]\OT1/ptm/m/n/10 Application: FastAPI REST end-points, Py-dan-tic
+
+Underfull \hbox (badness 2293) in paragraph at lines 97--98
+\OT1/ptm/m/n/10 schemas, JWT au-then-ti-ca-tion, role checks, CORS,
+(C:\Program Files\MiKTeX\tex/latex/psnfss\ot1pcr.fd)
+Underfull \hbox (badness 2173) in paragraph at lines 113--114
+\OT1/ptm/m/n/10 faster-whisper/CTranslate2. The tran-scrip-tion call en-ables
+
+Underfull \hbox (badness 10000) in paragraph at lines 116--117
+[]\OT1/ptm/m/n/10 The off-the-shelf T5-base check-point
+
+Underfull \hbox (badness 1590) in paragraph at lines 116--117
+\OT1/ptm/m/n/10 back-end can pro-vide the gen-er-a-tion pipeline, while the
+[2 <./figures/figure-000.png (PNG copy)>]
+Underfull \hbox (badness 2990) in paragraph at lines 118--119
+[]\OT1/ptm/m/n/10 Caption gen-er-a-tion uses plat-form and tone vari-ables
+
+LaTeX Warning: Reference `tab:api' on page 3 undefined on input line 131.
+
+
+Overfull \hbox (7.23444pt too wide) in paragraph at lines 139--139
+[]|\OT1/ptm/b/n/9 Method| 
+
+Overfull \hbox (1.3321pt too wide) in paragraph at lines 141--141
+[]|\OT1/pcr/m/n/9 /content/upload| 
+
+Overfull \hbox (1.3321pt too wide) in paragraph at lines 142--142
+[]|\OT1/pcr/m/n/9 /speech-to-text| 
+(C:\Program Files\MiKTeX\tex/latex/psnfss\omspcr.fd)
+
+LaTeX Warning: Reference `tab:stack' on page 3 undefined on input line 156.
+
+
+Overfull \hbox (2.8813pt too wide) in paragraph at lines 162--178
+ [][] 
+[3]
+
+LaTeX Warning: Reference `fig:video_upload' on page 4 undefined on input line 2
+00.
+
+
+LaTeX Warning: Reference `fig:dashboard' on page 4 undefined on input line 200.
+
+
+[4 <./figures/figure-001.png (PNG copy)> <./figures/figure-002.png (PNG copy)> 
+<./figures/figure-003.png (PNG copy)> <./figures/figure-004.png (PNG copy)>]
+Underfull \hbox (badness 10000) in paragraph at lines 264--265
+[]\OT1/ptm/m/n/8 OpusClip, ``AI video clip-ping tool.'' [On-line]. Avail-able:
+
+Underfull \hbox (badness 10000) in paragraph at lines 266--267
+[]\OT1/ptm/m/n/8 Descript, ``AI video and au-dio ed-i-tor.'' [On-line]. Avail-a
+ble:
+
+Underfull \hbox (badness 1824) in paragraph at lines 270--271
+\OT1/ptm/m/n/8 fu-sion: Scal-ing la-tent video dif-fu-sion mod-els to large dat
+asets,''
+
+Underfull \hbox (badness 10000) in paragraph at lines 271--272
+[]\OT1/ptm/m/n/8 SYSTRAN, ``faster-whisper.'' [On-line]. Avail-able:
+
+** Conference Paper **
+Before submitting the final camera ready copy, remember to:
+
+ 1. Manually equalize the lengths of two columns on the last page
+ of your paper;
+
+ 2. Ensure that any PostScript and/or PDF output post-processing
+ uses only Type 1 fonts and that every step in the generation
+ process uses the appropriate paper size.
+
+[5] (FINAL_REVISED_PAPER.aux)
+
+LaTeX Warning: There were undefined references.
+
+
+LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
+
+
+Package rerunfilecheck Warning: File `FINAL_REVISED_PAPER.out' has changed.
+(rerunfilecheck)                Rerun to get outlines right
+(rerunfilecheck)                or use package `bookmark'.
+
+ )
+(see the transcript file for additional information)<C:/Users/bhmvi/AppData/Loc
+al/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:/Users/bhmvi/Ap
+pData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr10.pfb><C:/Users/
+bhmvi/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy7.pfb><C
+:/Users/bhmvi/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy
+9.pfb><C:/Users/bhmvi/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts
+/symbols/msam10.pfb><C:/Users/bhmvi/AppData/Local/Programs/MiKTeX/fonts/type1/u
+rw/courier/ucrr8a.pfb><C:/Users/bhmvi/AppData/Local/Programs/MiKTeX/fonts/type1
+/urw/times/utmb8a.pfb><C:/Users/bhmvi/AppData/Local/Programs/MiKTeX/fonts/type1
+/urw/times/utmbi8a.pfb><C:/Users/bhmvi/AppData/Local/Programs/MiKTeX/fonts/type
+1/urw/times/utmr8a.pfb><C:/Users/bhmvi/AppData/Local/Programs/MiKTeX/fonts/type
+1/urw/times/utmri8a.pfb>
+Output written on FINAL_REVISED_PAPER.pdf (5 pages, 3283915 bytes).
+Transcript written on FINAL_REVISED_PAPER.log.
+
+pdflatex: major issue: So far, no MiKTeX administrator has checked for updates.
+
+PASS_2_RETURN=0
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex.fmt)
+ restricted \write18 enabled.
+entering extended mode
+(FINAL_REVISED_PAPER.tex
+LaTeX2e <2023-11-01> patch level 1
+L3 programming layer <2024-01-04>
+(C:\Program Files\MiKTeX\tex/latex/ieeetran\IEEEtran.cls
+Document Class: IEEEtran 2015/08/26 V1.8b by Michael Shell
+-- See the "IEEEtran_HOWTO" manual for usage information.
+-- http://www.michaelshell.org/tex/ieeetran/
+(C:\Program Files\MiKTeX\tex/latex/psnfss\ot1ptm.fd)
+-- Using 8.5in x 11in (letter) paper.
+-- Using PDF output.
+-- This is a 10 point document.
+)
+** ATTENTION: Overriding command lockouts (line 2).
+(C:\Program Files\MiKTeX\tex/latex/cite\cite.sty)
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsmath.sty
+For additional information on amsmath, use the `?' option.
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amstext.sty
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsgen.sty))
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsbsy.sty)
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsopn.sty))
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\amssymb.sty
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\amsfonts.sty))
+ (C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/graphics\graphicx.sty
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/graphics\keyval.sty)
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/graphics\graphics.sty
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/graphics\trig.sty)
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/graphics-cfg\graphics.c
+fg)
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/graphics-def\pdftex.def
+))) (C:\Program Files\MiKTeX\tex/latex/booktabs\booktabs.sty)
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/tools\array.sty)
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/url\url.sty)
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/tools\tabularx.sty)
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\hyperref.sty
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/generic/iftex\iftex.sty)
+(C:\Program Files\MiKTeX\tex/generic/infwarerr\infwarerr.sty)
+(C:\Program Files\MiKTeX\tex/latex/kvsetkeys\kvsetkeys.sty)
+(C:\Program Files\MiKTeX\tex/generic/kvdefinekeys\kvdefinekeys.sty)
+(C:\Program Files\MiKTeX\tex/generic/pdfescape\pdfescape.sty
+(C:\Program Files\MiKTeX\tex/generic/ltxcmds\ltxcmds.sty)
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/generic/pdftexcmds\pdftexcmds
+.sty)) (C:\Program Files\MiKTeX\tex/latex/hycolor\hycolor.sty)
+(C:\Program Files\MiKTeX\tex/latex/letltxmacro\letltxmacro.sty)
+(C:\Program Files\MiKTeX\tex/latex/auxhook\auxhook.sty)
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\nameref.sty
+(C:\Program Files\MiKTeX\tex/latex/refcount\refcount.sty)
+(C:\Program Files\MiKTeX\tex/generic/gettitlestring\gettitlestring.sty
+(C:\Program Files\MiKTeX\tex/latex/kvoptions\kvoptions.sty)))
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/etoolbox\etoolbox.sty)
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\pd1enc.def)
+(C:\Program Files\MiKTeX\tex/generic/intcalc\intcalc.sty)
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\puenc.def)
+(C:\Program Files\MiKTeX\tex/generic/bitset\bitset.sty
+(C:\Program Files\MiKTeX\tex/generic/bigintcalc\bigintcalc.sty))
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/base\atbegshi-ltx.sty))
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\hpdftex.def
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/base\atveryend-ltx.sty)
+(C:\Program Files\MiKTeX\tex/latex/rerunfilecheck\rerunfilecheck.sty
+(C:\Program Files\MiKTeX\tex/generic/uniquecounter\uniquecounter.sty)))
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/l3backend\l3backend-pdf
+tex.def) (FINAL_REVISED_PAPER.aux)
+-- Lines per column: 56 (exact).
+
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/context/base/mkii\supp-pdf.mk
+ii
+[Loading MPS to PDF converter (version 2006.09.02).]
+)
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/epstopdf-pkg\epstopdf-b
+ase.sty
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/00miktex\epstopdf-sys.c
+fg)) (FINAL_REVISED_PAPER.out) (FINAL_REVISED_PAPER.out) [1{C:/Users/bhmvi/AppD
+ata/Local/MiKTeX/fonts/map/pdftex/pdftex.map}{C:/Users/bhmvi/AppData/Local/Prog
+rams/MiKTeX/fonts/enc/dvips/base/8r.enc}]
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\umsa.fd)
+(C:\Users\bhmvi\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\umsb.fd)
+Underfull \hbox (badness 10000) in paragraph at lines 83--83
+[]|\OT1/ptm/m/n/9 Repurpose.io
+
+Underfull \hbox (badness 10000) in paragraph at lines 97--98
+[]\OT1/ptm/m/n/10 Application: FastAPI REST end-points, Py-dan-tic
+
+Underfull \hbox (badness 2293) in paragraph at lines 97--98
+\OT1/ptm/m/n/10 schemas, JWT au-then-ti-ca-tion, role checks, CORS,
+(C:\Program Files\MiKTeX\tex/latex/psnfss\ot1pcr.fd)
+Underfull \hbox (badness 2173) in paragraph at lines 113--114
+\OT1/ptm/m/n/10 faster-whisper/CTranslate2. The tran-scrip-tion call en-ables
+
+Underfull \hbox (badness 10000) in paragraph at lines 116--117
+[]\OT1/ptm/m/n/10 The off-the-shelf T5-base check-point
+
+Underfull \hbox (badness 1590) in paragraph at lines 116--117
+\OT1/ptm/m/n/10 back-end can pro-vide the gen-er-a-tion pipeline, while the
+[2 <./figures/figure-000.png (PNG copy)>]
+Underfull \hbox (badness 2990) in paragraph at lines 118--119
+[]\OT1/ptm/m/n/10 Caption gen-er-a-tion uses plat-form and tone vari-ables
+
+Overfull \hbox (7.23444pt too wide) in paragraph at lines 139--139
+[]|\OT1/ptm/b/n/9 Method| 
+
+Overfull \hbox (1.3321pt too wide) in paragraph at lines 141--141
+[]|\OT1/pcr/m/n/9 /content/upload| 
+
+Overfull \hbox (1.3321pt too wide) in paragraph at lines 142--142
+[]|\OT1/pcr/m/n/9 /speech-to-text| 
+(C:\Program Files\MiKTeX\tex/latex/psnfss\omspcr.fd)
+Overfull \hbox (2.8813pt too wide) in paragraph at lines 162--178
+ [][] 
+[3] [4 <./figures/figure-001.png (PNG copy)> <./figures/figure-002.png (PNG cop
+y)> <./figures/figure-003.png (PNG copy)> <./figures/figure-004.png (PNG copy)>
+]
+Underfull \hbox (badness 10000) in paragraph at lines 264--265
+[]\OT1/ptm/m/n/8 OpusClip, ``AI video clip-ping tool.'' [On-line]. Avail-able:
+
+Underfull \hbox (badness 10000) in paragraph at lines 266--267
+[]\OT1/ptm/m/n/8 Descript, ``AI video and au-dio ed-i-tor.'' [On-line]. Avail-a
+ble:
+
+Underfull \hbox (badness 1824) in paragraph at lines 270--271
+\OT1/ptm/m/n/8 fu-sion: Scal-ing la-tent video dif-fu-sion mod-els to large dat
+asets,''
+
+Underfull \hbox (badness 10000) in paragraph at lines 271--272
+[]\OT1/ptm/m/n/8 SYSTRAN, ``faster-whisper.'' [On-line]. Avail-able:
+
+** Conference Paper **
+Before submitting the final camera ready copy, remember to:
+
+ 1. Manually equalize the lengths of two columns on the last page
+ of your paper;
+
+ 2. Ensure that any PostScript and/or PDF output post-processing
+ uses only Type 1 fonts and that every step in the generation
+ process uses the appropriate paper size.
+
+[5] (FINAL_REVISED_PAPER.aux) )
+(see the transcript file for additional information)<C:/Users/bhmvi/AppData/Loc
+al/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:/Users/bhmvi/Ap
+pData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr10.pfb><C:/Users/
+bhmvi/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy7.pfb><C
+:/Users/bhmvi/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy
+9.pfb><C:/Users/bhmvi/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts
+/symbols/msam10.pfb><C:/Users/bhmvi/AppData/Local/Programs/MiKTeX/fonts/type1/u
+rw/courier/ucrr8a.pfb><C:/Users/bhmvi/AppData/Local/Programs/MiKTeX/fonts/type1
+/urw/times/utmb8a.pfb><C:/Users/bhmvi/AppData/Local/Programs/MiKTeX/fonts/type1
+/urw/times/utmbi8a.pfb><C:/Users/bhmvi/AppData/Local/Programs/MiKTeX/fonts/type
+1/urw/times/utmr8a.pfb><C:/Users/bhmvi/AppData/Local/Programs/MiKTeX/fonts/type
+1/urw/times/utmri8a.pfb>
+Output written on FINAL_REVISED_PAPER.pdf (5 pages, 3293921 bytes).
+Transcript written on FINAL_REVISED_PAPER.log.
+
+pdflatex: major issue: So far, no MiKTeX administrator has checked for updates.

@@ -1,0 +1,8 @@
+# Optional local AI dependencies. Install only if AI_PROVIDER_MODE=local.
+torch==2.4.1
+transformers==4.45.2
+accelerate==0.34.2
+sentencepiece==0.2.0
+sentence-transformers==3.1.1
+diffusers==0.30.3
+faster-whisper==1.0.3

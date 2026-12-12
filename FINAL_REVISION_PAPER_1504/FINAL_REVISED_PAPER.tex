@@ -1,0 +1,274 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage{tabularx}
+\usepackage[colorlinks=false,pdfborder={0 0 0}]{hyperref}
+
+\begin{document}
+
+\title{Smart AI-Powered Content Repurposing Platform for Digital Creators}
+
+\author{
+\IEEEauthorblockN{G R Lalu Prasad, Kiran M G, Ankit Rathod, and B H M Vinay Kumar}
+\IEEEauthorblockA{Department of Information Science and Engineering\\
+RNS Institute of Technology, Bengaluru -- 560098, Karnataka, India\\
+1RN23IS077@rnsit.ac.in, 1RN23IS099@rnsit.ac.in, 1RN24IS403@rnsit.ac.in, 1RN24IS405@rnsit.ac.in}
+\and
+\IEEEauthorblockN{Janardhan Singh K}
+\IEEEauthorblockA{Department of Information Science and Engineering\\
+RNS Institute of Technology, Bengaluru -- 560098, Karnataka, India\\
+janardhansingh@rnsit.ac.in}
+}
+
+\maketitle
+
+\begin{abstract}
+Digital creators frequently distribute one source item across several platforms, including YouTube, Instagram, X, blogs, podcasts, and professional networks. Each channel requires different structure, length, tone, and formatting, making manual repurposing repetitive and error prone. This paper describes a unified content-repurposing platform that connects media upload, speech transcription, summarization, caption and post generation, hashtag generation, translation, editing, and optional text-to-video creation. The implementation uses a FastAPI backend, a Next.js/React frontend, Whisper large-v3 through faster-whisper, T5-base for abstractive summarization, Sentence-Transformers for embedding similarity, DistilBERT SST-2 for sentiment analysis, and an interchangeable AI-provider abstraction. The system accepts text, audio, and video. Image support is limited to AI image generation and video keyframes, not document or image-content extraction. The platform also exposes FFmpeg-based video editing and a provider-backed text-to-video workflow. The existing implementation and its API and database architecture are described. A fully reproducible 50-sample experimental protocol is not available in the workspace: source transcripts, human reference summaries, evaluation logs, rater data, and comparison outputs were not found. Accordingly, this paper does not claim unverified WER, ROUGE, Precision@10, human-rating, or cost results. The work is positioned as integration of pretrained models into a creator-oriented workflow, with transparent requirements for controlled future evaluation.
+\end{abstract}
+
+\begin{IEEEkeywords}
+content repurposing, natural language processing, speech-to-text, transformer models, SaaS, caption generation, hashtag recommendation, text-to-video, digital creators.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Digital creators commonly transform one source recording or text item into summaries, captions, hashtags, social posts, blog material, and promotional video. These operations are usually performed with separate tools, which can increase preparation time and produce inconsistent platform-specific outputs.
+
+The proposed platform combines these capabilities in a single workflow. The user uploads or enters content, selects platform and tone preferences, reviews the generated outputs, edits them, and exports or downloads the results. The backend dispatches generation jobs through an interchangeable provider interface, while the frontend presents the options and previews.
+
+The main contributions are:
+\begin{enumerate}
+\item A modular SaaS architecture linking text, audio, and video input processing to summarization, generation, editing, and export.
+\item A provider abstraction for deterministic mock operation, hosted OpenAI operation, and local open-model operation.
+\item A transcript-aware processing pipeline using Whisper large-v3, T5-base, GPT-based generation, Sentence-Transformers, and DistilBERT sentiment analysis.
+\item A transparent implementation-level description of working features, prototype interfaces, and features that require controlled evaluation.
+\end{enumerate}
+
+The remainder of this paper is organized as follows. Section~II reviews related work. Section~III describes system architecture and methodology. Section~IV presents implementation details. Section~V reports only verifiable validation and explicitly identifies unavailable experimental evidence. Section~VI discusses limitations and ethics. Section~VII concludes with future work.
+
+\section{Related Work}
+
+\subsection{Speech and Language Models}
+Transformer architectures \cite{vaswani2017} provide the foundation for modern pretrained language models. BERT \cite{devlin2019} and GPT models \cite{brown2020} demonstrated language understanding and generation capabilities, while T5 \cite{raffel2020} formulates tasks as text-to-text generation. Whisper \cite{radford2022} provides robust weakly supervised speech recognition.
+
+\subsection{Summarization and Generation}
+Automatic summarization has been studied through extractive and abstractive methods \cite{lin2004,wang2021,khansurvey2023}. T5-base is an existing pretrained model and is not presented as a newly proposed model in this work. Large language models can generate captions, posts, summaries, and SEO text, but factual consistency and style adherence require evaluation.
+
+\subsection{Speech-to-Text and Video Repurposing}
+Aswin et al. \cite{aswin2021} integrated semantic video summarization and subtitle generation. Wu et al. \cite{wu2025} described a large-scale benchmark for repurposing user-generated video. Melnik et al. \cite{melnik2024} surveyed video-diffusion systems and their quality-cost tradeoffs.
+
+\subsection{Commercial Systems}
+Commercial tools address parts of the same problem. OpusClip \cite{opusclip} identifies and extracts short clips. Repurpose.io \cite{repurposeio} distributes video and audio content across platforms. Descript \cite{descript} combines transcript-based audio and video editing. These systems are relevant commercial comparators, but no controlled comparison is reported here because the required interface, dataset, runtime, and human-evaluation records were unavailable.
+
+\subsection{Research Gap and Contribution}
+Existing literature and commercial tools address transcription, summarization, caption generation, hashtag recommendation, editing, or video generation independently. The contribution of this platform is integration: one implementation routes a source through shared upload, transcription, generation, preview, editing, export, and optional media-generation components. This is an implementation contribution rather than a claim of a new foundation model.
+
+\begin{table}[t]
+\caption{System Coverage Compared with Academic and Commercial Systems}
+\label{tab:litreview}
+\centering{\small
+\begin{tabular}{|p{2.0cm}|c|c|c|c|c|}
+\hline
+\textbf{System} & \textbf{STT} & \textbf{Sum.} & \textbf{Cap.} & \textbf{Hash.} & \textbf{T2V}\\
+\hline
+Radford et al. \cite{radford2022} & $\checkmark$ & -- & -- & -- & --\\
+Aswin et al. \cite{aswin2021} & $\checkmark$ & $\checkmark$ & -- & -- & --\\
+Wu et al. \cite{wu2025} & $\checkmark$ & -- & -- & -- & --\\
+OpusClip \cite{opusclip} & $\checkmark$ & -- & -- & -- & $\checkmark$\\
+Repurpose.io \cite{repurposeio} & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & --\\
+Descript \cite{descript} & $\checkmark$ & -- & $\checkmark$ & -- & --\\
+\textbf{Proposed system} & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$\\
+\hline
+\end{tabular}}\\[-1pt]
+\footnotesize STT: speech-to-text; Sum.: summarization; Cap.: captions/posts; Hash.: hashtags; T2V: text-to-video.
+\end{table}
+
+\section{Methodology and System Design}
+
+\subsection{System Architecture}
+The implementation uses four layers:
+\begin{enumerate}
+\item Presentation: Next.js 15, React 19, TypeScript, Tailwind CSS, Zustand, Recharts, and React Hook Form/Zod.
+\item Application: FastAPI REST endpoints, Pydantic schemas, JWT authentication, role checks, CORS, request logging, and exception middleware.
+\item AI and task services: provider abstraction, synchronous model pipelines, Celery-style generation jobs, FFmpeg editing, and media-generation providers.
+\item Persistence and storage: SQLAlchemy over SQLite in local mode, a PostgreSQL production design, MongoDB schemas for large or flexible records, Redis design for caching, and local or S3-style file storage.
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/figure-000.png}
+\caption{Verified end-to-end content-repurposing workflow.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Input Processing and User Preferences}
+The system accepts text, audio, and video. For video, FFmpeg extracts the audio stream; for audio, the stream is passed directly to speech-to-text; text is normalized before NLP processing. Platform and tone preferences are passed to platform-specific generation functions. Image support is limited to image generation and video keyframes; image content extraction was not implemented.
+
+\subsection{Speech-to-Text}
+The local model configuration is Whisper large-v3 through faster-whisper/CTranslate2. The transcription call enables faster-whisper VAD filtering and uses beam size 5. When no language hint is supplied, faster-whisper detects the language. The hosted-provider mode can call OpenAI Whisper with \texttt{whisper-1}. The implementation does not define custom noise-reduction thresholds or an explicit audio-normalization stage before transcription.
+
+\subsection{Summarization and NLP Generation}
+The off-the-shelf T5-base checkpoint \texttt{google-t5/t5-base} prefixes input with \texttt{summarize:} and accepts at most 1024 encoder tokens. It uses 4-beam generation, a length penalty of 2.0, and early stopping. The existing implementation does not chunk transcripts longer than 1024 tokens. A local Llama 3 backend or GPT-4 backend can provide the generation pipeline, while the OpenAI provider uses configurable chat settings.
+
+Caption generation uses platform and tone variables in the prompt. Hashtags are generated by the language-model provider. No external trend API, trend-index field, or MongoDB trend collection is implemented in the inspected application. The separate keyword-extraction pipeline uses \texttt{sentence-transformers/all-MiniLM-L6-v2}, cosine ranking, and maximal marginal relevance.
+
+\subsection{Quality and Semantic Scoring}
+The implemented content-quality function combines normalized readability, sentiment confidence, source similarity, and length fitness:
+\begin{equation}
+Q=0.30R+0.20C+0.35S+0.15L,
+\end{equation}
+where $R$ is normalized Flesch reading ease, $C$ is DistilBERT sentiment confidence, $S$ is cosine similarity to the source using all-MiniLM-L6-v2 embeddings, and $L$ is target-length fitness. The function is not populated in the dashboard service. The dashboard's 94/100 value is therefore not presented as a measured project result.
+
+\subsection{Video Editing and Text-to-Video}
+FFmpeg operations include trimming, splitting, merging, cropping, speed change, reverse, freeze frame, silence removal, scene detection, audio extraction, subtitle generation, subtitle translation, and export. Genuine text-to-video is implemented only when a Replicate or Bytez credential is configured. An image-motion mode performs pan/zoom motion on a generated or uploaded keyframe and is not generative text-to-video. The local SDXL-plus-SVD pipeline is source code but requires model downloads and compute to execute.
+
+\subsection{Backend API and Data Storage}
+Table~\ref{tab:api} summarizes representative endpoints. Generation operations are queued and polled through generation-job responses. The SQLAlchemy model set includes content items, generation jobs, export records, templates, users, refresh tokens, video projects, notifications, and activity logs. The SQL design additionally defines 26 requested relational entities.
+
+\begin{table}[t]
+\caption{Representative REST API Endpoints}
+\label{tab:api}
+\centering{\small
+\begin{tabular}{@{}p{2.8cm}p{0.8cm}p{3.4cm}@{}}
+\toprule
+\textbf{Endpoint} & \textbf{Method} & \textbf{Description}\\
+\hline
+\texttt{/content/upload} & POST & Upload content\\
+\texttt{/speech-to-text} & POST & Transcribe content\\
+\texttt{/summarization} & POST & Generate summary\\
+\texttt{/caption} & POST & Generate caption\\
+\texttt{/hashtag} & POST & Recommend hashtags\\
+\texttt{/post} & POST & Generate platform post\\
+\texttt{/text-to-video} & POST & Generate video\\
+\texttt{/jobs/\{id\}} & GET & Retrieve job state\\
+\hline
+\end{tabular}}
+\end{table}
+
+\section{Implementation and Verifiable Validation}
+
+\subsection{Technology Stack}
+Table~\ref{tab:stack} summarizes the implemented stack. The repository's default runtime is mock AI mode with SQLite and eager/local task behavior. Real operation requires changing \texttt{AI\_PROVIDER\_MODE} to \texttt{live} or \texttt{local} and providing the relevant credentials or model environment.
+
+\begin{table}[t]
+\caption{Implemented Technology Stack}
+\label{tab:stack}
+\centering{\small
+\begin{tabular}{@{}ll@{}}
+\hline
+\textbf{Component} & \textbf{Technology}\\
+\hline
+Frontend & Next.js 15, React 19, TypeScript, Tailwind CSS\\
+Backend & FastAPI, Pydantic, SQLAlchemy, JWT\\
+STT & Whisper large-v3, faster-whisper/CTranslate2\\
+Summarization & Hugging Face T5-base\\
+Text generation & GPT-4o/GPT-4 or local Llama 3\\
+Embeddings & all-MiniLM-L6-v2\\
+Sentiment & DistilBERT SST-2\\
+Video & FFmpeg, SDXL, SVD, Replicate/Bytez\\
+Local database & SQLite\\
+Production design & PostgreSQL, MongoDB, Redis\\
+\hline
+\end{tabular}}
+\end{table}
+
+\subsection{Backend Test Validation}
+The backend test suite was executed after installing its missing runtime dependencies. The health endpoint and password/JWT tests passed: 3 tests passed in 0.99 seconds, with two deprecation warnings. These tests validate application startup, password hashing, access-token round trips, and health response; they do not validate model quality or controlled performance.
+
+\subsection{Evaluation Evidence Status}
+No original 50-sample corpus, human reference summaries, ground-truth transcripts, WER logs, ROUGE raw rows, Precision@10 judgments, caption-rating records, or evaluation scripts with stored data were found in the workspace or common machine locations. Therefore:
+\begin{itemize}
+\item WER values in an earlier draft were not reproducible from source records.
+\item ROUGE values were not recalculated with a stored corpus.
+\item Caption and hashtag human ratings were not rerun.
+\item Controlled CPU/GPU benchmark timings were not measured.
+\item API cost values were not recorded.
+\item No multilingual evaluation data was found.
+\end{itemize}
+
+The evaluation scripts added to the project require a 50-record corpus and fail rather than synthesize data. This behavior is intentional. The previously reported 18.4-second value is an operational dashboard reading, not a controlled benchmark. The 212-ms API latency value is likewise not reconciled with end-to-end processing.
+
+\subsection{Platform-Specific Evaluation Status}
+The implementation contains platform parameters and character limits for X, Instagram, and LinkedIn, but no stored reproducible compliance, tone-adherence, or human-preference dataset was found. No manual-workflow time comparison or comparison against OpusClip, Repurpose.io, or Descript was performed. The platform and tone prompts are implemented, while their effectiveness remains unevaluated.
+
+\subsection{Prototype Interfaces}
+The video view is a prototype. It divides the timeline by fixed proportions and presents fixed four-stage recap text. It does not analyze Whisper timestamps or infer key moments from transcript semantics. Figure~\ref{fig:video_upload} and Figure~\ref{fig:dashboard} illustrate the implemented interface, prototype recap behavior, and operational dashboard metrics respectively.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/figure-001.png}
+\caption{Platform and tone-conditioned generation preview.}
+\label{fig:platform_preview}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.49\columnwidth]{figures/figure-002.png}\hfill
+\includegraphics[width=0.49\columnwidth]{figures/figure-003.png}
+\caption{Prototype video upload interface and fixed-timeline 30-second recap.}
+\label{fig:video_upload}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/figure-004.png}
+\caption{Operational dashboard showing processing and API latency readings, not controlled benchmark results.}
+\label{fig:dashboard}
+\end{figure}
+
+\section{Limitations and Ethical Considerations}
+
+\subsection{Technical and Evaluation Limitations}
+The pipeline may hallucinate or omit important facts. The T5 summarizer does not chunk long transcripts at runtime, and it truncates input at 1024 tokens. Whisper accuracy may depend on noise and language. The text-to-video providers require credentials and external billing, and the local SDXL/SVD pipeline has substantial GPU and storage requirements. The mock provider must not be used as genuine model evidence. The 50-sample protocol and category-wise confidence intervals remain to be performed with real source records.
+
+\subsection{Copyright and Ownership}
+Uploaded media may contain copyrighted material or third-party performances. Users must have rights to upload, process, and publish source media and derived outputs. Ownership and reuse of AI-generated content vary by jurisdiction and provider terms.
+
+\subsection{Privacy and Third-Party APIs}
+Stored content requires authenticated access. Passwords are hashed and JWT-based authorization is used. When hosted APIs receive audio or transcripts, unpublished content is transmitted to a third-party service. A privacy review and, where appropriate, local model deployment or explicit consent are required.
+
+\subsubsection*{AI Disclosure and Creator Responsibility}
+AI-assisted text and video can be inaccurate or misleading. The platform should disclose AI-assisted output where required and should retain preview and editing control. Creators remain responsible for factual accuracy, copyright, privacy, and final publication.
+
+\subsection{Known Failure Cases}
+No real source evidence was available to document empirical failure cases. Known implementation constraints include missing credentials, unavailable models, truncated T5 input, unsupported trend ranking, missing transcript data, and provider or network failures. These should be captured in future controlled tests rather than represented as measured failure rates.
+
+\section{Conclusion and Future Work}
+
+This paper presented a practical architecture for AI-assisted content repurposing across text, audio, and video. The implemented system integrates a FastAPI backend, Next.js frontend, local and hosted providers, Whisper, T5, GPT-based generation, embeddings, sentiment analysis, FFmpeg editing, and optional text-to-video generation. Its contribution is integration and workflow unification rather than the development of a new foundational model.
+
+The revision does not claim unverified 50-sample WER, ROUGE, Precision@10, human-rating, latency, or cost results. The repository contains evaluation scripts but no source corpus or raw result logs. Future work should establish 50 real samples across five categories, human-written references, controlled Whisper and summarization tests, platform-compliance measurements, blinded caption studies, hashtag relevance judgments, factual-consistency checks, per-stage hardware benchmarks, and 95% bootstrap confidence intervals. It should also evaluate multilingual content with appropriate multilingual models and report per-language performance.
+
+Dataset and code availability: the project source code is present in the workspace, but the evaluation dataset, reference summaries, source transcripts, WER results, ROUGE raw rows, human judgments, and benchmark logs were not found. They are not claimed available; the source corpus and raw logs must be supplied or generated from identified media and independently recorded ground truth before publication of numerical experimental claims.
+
+\section*{Acknowledgment}
+The authors would like to acknowledge the project contributors and the open-source tools used in the implementation.
+
+\begin{thebibliography}{27}
+\bibitem{vaswani2017} A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez, and I. Polosukhin, ``Attention is all you need,'' in Proc. Adv. Neural Inf. Process. Syst., 2017, pp. 5998--6008.
+\bibitem{devlin2019} J. Devlin, M.-W. Chang, K. Lee, and K. Toutanova, ``BERT: Pre-training of deep bidirectional transformers for language understanding,'' in Proc. NAACL-HLT, 2019, pp. 4171--4186.
+\bibitem{brown2020} T. B. Brown et al., ``Language models are few-shot learners,'' in Proc. Adv. Neural Inf. Process. Syst., vol. 33, 2020, pp. 1877--1901.
+\bibitem{radford2022} A. Radford, J. W. Kim, T. Xu, G. Brockman, C. McLeavey, and I. Sutskever, ``Robust speech recognition via large-scale weak supervision,'' in Proc. Int. Conf. Mach. Learn., vol. 202, 2023, pp. 28492--28518.
+\bibitem{raffel2020} C. Raffel et al., ``Exploring the limits of transfer learning with a unified text-to-text transformer,'' J. Mach. Learn. Res., vol. 21, no. 140, pp. 1--67, 2020.
+\bibitem{lin2004} C.-Y. Lin, ``ROUGE: A package for automatic evaluation of summaries,'' in Text Summarization Branches Out, 2004, pp. 74--81.
+\bibitem{wang2021} M. Wang, M. Wang, F. Yu, Y. Yang, J. Walker, and J. Mostafa, ``A systematic review of automatic text summarization for biomedical literature and EHRs,'' J. Am. Med. Inform. Assoc., vol. 28, no. 10, pp. 2287--2297, 2021.
+\bibitem{khansurvey2023} B. Khan, Z. A. Shah, M. Usman, I. Khan, and B. Niazi, ``Exploring the landscape of automatic text summarization: A comprehensive survey,'' IEEE Access, vol. 11, pp. 109819--109840, 2023.
+\bibitem{aswin2021} V. B. Aswin et al., ``NLP-driven ensemble-based automatic subtitle generation and semantic video summarization technique,'' in Advances in Artificial Intelligence and Data Engineering, Springer, 2021, pp. 1--13.
+\bibitem{wu2025} Y. Wu, W. Zhu, J. Cao, Y. Lu, B. Li, W. Chi, Z. Qiu, L. Su, H. Zheng, J. Wu, and X. Yang, ``Video repurposing from user-generated content: A large-scale dataset and benchmark,'' in Proc. AAAI Conf. Artif. Intell., vol. 39, no. 8, 2025, pp. 8487--8495.
+\bibitem{melnik2024} A. Melnik, M. Ljubljanac, C. Lu, Q. Yan, W. Ren, and H. Ritter, ``Video diffusion models: A survey,'' Trans. Mach. Learn. Res., 2024.
+\bibitem{opusclip} OpusClip, ``AI video clipping tool.'' [Online]. Available: https://www.opus.pro. Accessed: Dec. 12, 2026.
+\bibitem{repurposeio} Repurpose.io, ``Automated content repurposing and distribution.'' [Online]. Available: https://repurpose.io. Accessed: Dec. 12, 2026.
+\bibitem{descript} Descript, ``AI video and audio editor.'' [Online]. Available: https://www.descript.com. Accessed: Dec. 12, 2026.
+\bibitem{reimers2019} N. Reimers and I. Gurevych, ``Sentence-BERT: Sentence embeddings using Siamese BERT-networks,'' in Proc. EMNLP-IJCNLP, 2019, pp. 3982--3992.
+\bibitem{openai2024} OpenAI, ``GPT-4o system card,'' arXiv:2410.21276, 2024.
+\bibitem{podell2023} D. Podell, Z. English, K. Lacey, et al., ``SDXL: Improving latent diffusion models for high-resolution image synthesis,'' arXiv:2307.01952, 2023.
+\bibitem{blattmann2023} A. Blattmann, T. Dockhorn, S. Kulal, et al., ``Stable video diffusion: Scaling latent video diffusion models to large datasets,'' arXiv:2311.15127, 2023.
+\bibitem{fasterwhisper} SYSTRAN, ``faster-whisper.'' [Online]. Available: https://github.com/SYSTRAN/faster-whisper
+\end{thebibliography}
+
+\end{document}

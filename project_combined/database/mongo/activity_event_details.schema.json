@@ -1,0 +1,22 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "title": "activity_event_details",
+    "required": ["activity_log_id", "created_at"],
+    "properties": {
+      "activity_log_id": { "bsonType": "string", "description": "UUID string referencing Postgres activity_logs.id" },
+      "request": {
+        "bsonType": "object",
+        "properties": {
+          "method": { "bsonType": "string" },
+          "path": { "bsonType": "string" },
+          "headers": { "bsonType": "object" },
+          "body_excerpt": { "bsonType": "string" }
+        }
+      },
+      "response_status": { "bsonType": "int" },
+      "stack_trace": { "bsonType": ["string", "null"] },
+      "created_at": { "bsonType": "date" }
+    }
+  }
+}

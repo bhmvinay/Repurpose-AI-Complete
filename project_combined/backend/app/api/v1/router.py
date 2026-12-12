@@ -1,0 +1,71 @@
+from fastapi import APIRouter
+
+from app.api.v1.endpoints import (
+    activity_logs,
+    admin,
+    ai_metrics,
+    analytics,
+    auth,
+    blog,
+    caption,
+    content,
+    dashboard,
+    email_generation,
+    export,
+    generation,
+    grammar,
+    hashtag,
+    history,
+    keyword,
+    notifications,
+    post,
+    scoring,
+    seo,
+    social_platforms,
+    speech_to_text,
+    summarization,
+    templates,
+    text_to_image,
+    text_to_video,
+    translation,
+    users,
+    video_editor,
+    video_script,
+    youtube_description,
+    copilot,
+)
+
+api_router = APIRouter()
+
+api_router.include_router(auth.router)
+api_router.include_router(users.router)
+api_router.include_router(admin.router)
+api_router.include_router(content.router)
+api_router.include_router(generation.router)
+api_router.include_router(speech_to_text.router)
+api_router.include_router(summarization.router)
+api_router.include_router(caption.router)
+api_router.include_router(hashtag.router)
+api_router.include_router(translation.router)
+api_router.include_router(blog.router)
+api_router.include_router(post.router)
+api_router.include_router(text_to_video.router)
+api_router.include_router(analytics.router)
+api_router.include_router(dashboard.router)
+api_router.include_router(history.router)
+api_router.include_router(export.router)
+api_router.include_router(notifications.router)
+api_router.include_router(activity_logs.router)
+api_router.include_router(templates.router)
+api_router.include_router(keyword.router)
+api_router.include_router(seo.router)
+api_router.include_router(grammar.router)
+api_router.include_router(email_generation.router)
+api_router.include_router(social_platforms.router)
+api_router.include_router(youtube_description.router)
+api_router.include_router(video_script.router)
+api_router.include_router(text_to_image.router)
+api_router.include_router(scoring.router)
+api_router.include_router(ai_metrics.router)
+api_router.include_router(video_editor.router)
+api_router.include_router(copilot.router)

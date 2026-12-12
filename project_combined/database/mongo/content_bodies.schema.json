@@ -1,0 +1,15 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "title": "content_bodies",
+    "required": ["generated_content_id", "content_type", "body_markdown", "revision"],
+    "properties": {
+      "generated_content_id": { "bsonType": "string", "description": "UUID string referencing Postgres generated_content.id, unique" },
+      "content_type": { "bsonType": "string", "enum": ["blog", "transcript", "long_form_social"] },
+      "body_markdown": { "bsonType": "string" },
+      "revision": { "bsonType": "int", "minimum": 1 },
+      "created_at": { "bsonType": "date" },
+      "updated_at": { "bsonType": "date" }
+    }
+  }
+}

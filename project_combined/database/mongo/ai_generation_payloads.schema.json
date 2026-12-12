@@ -1,0 +1,27 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "title": "ai_generation_payloads",
+    "required": ["generated_content_id", "provider", "created_at"],
+    "properties": {
+      "generated_content_id": {
+        "bsonType": "string",
+        "description": "UUID string referencing Postgres generated_content.id"
+      },
+      "provider": {
+        "bsonType": "string",
+        "enum": ["openai", "elevenlabs", "runway", "mock"]
+      },
+      "request_payload": { "bsonType": "object" },
+      "response_payload": { "bsonType": "object" },
+      "raw_tokens": {
+        "bsonType": "object",
+        "properties": {
+          "prompt": { "bsonType": "int", "minimum": 0 },
+          "completion": { "bsonType": "int", "minimum": 0 }
+        }
+      },
+      "created_at": { "bsonType": "date" }
+    }
+  }
+}

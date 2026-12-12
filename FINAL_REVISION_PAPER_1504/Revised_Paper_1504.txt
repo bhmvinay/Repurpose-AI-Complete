@@ -1,0 +1,441 @@
+   Smart AI-Powered Content Repurposing Platform
+                for Digital Creators
+
+   Abstract—Digital creators publish the same content on sev-            This paper presents a unified AI-powered content repurpos-
+eral platforms, yet each channel demands its own structure,           ing platform that links these tasks through a shared workflow.
+length, and style. Preparing summaries, captions, hashtags, and       The system accepts text, audio, or video and generates several
+social-media posts independently is therefore tedious and time-
+consuming. This paper presents an AI-powered content repur-           types of material that can be adapted to different platforms.
+posing platform that unifies these operations in a single workflow.   The platform is built by integrating pretrained models; its
+Given text, audio, or video, the system produces summaries,           contribution is the integration and the workflow rather than
+captions, hashtags, and platform-specific posts using speech          new models. The main contributions are:
+recognition and transformer-based models, and an optional
+module creates short promotional video from a text prompt.               1) A single SaaS workflow that integrates speech-to-text,
+The platform uses a FastAPI backend and a React/Next.js                      NLP-based content generation, and optional promotional
+frontend; its AI components are Whisper large-v3, T5-base, and               video creation.
+a GPT-based language model, with platform-specific previews              2) A modular front-end and back-end architecture that
+so that users can review generated content before using it. A
+                                                                             keeps AI processing and user-interface actions apart.
+preliminary evaluation on 50 content samples from five categories
+gave a mean word error rate (WER) of 5.3%, ROUGE-1/2/L                   3) A preliminary evaluation of speech recognition, summa-
+scores of 0.512/0.263/0.481 for T5-based summarization against               rization, caption generation, and hashtag recommenda-
+an extractive baseline, and a Precision@10 of 0.74 for hashtags              tion on creator content from five categories.
+against 0.58 for static keyword matching. Under its current              4) A practical process for transforming one source item
+operating workload the platform reports an average processing
+                                                                             into several platform-specific content formats.
+time of 18.4 s, which is an operational reading rather than a
+controlled benchmark. The reduction in manual effort follows             The remainder of the paper is organized as follows. Sec-
+from consolidating the workflow and has not yet been measured         tion II reviews related work. Section III describes the system
+in a user study.                                                      design and methodology. Section IV covers the implemen-
+   Index Terms—Content repurposing, natural language process-
+                                                                      tation. Section V presents the evaluation and findings. Sec-
+ing, speech-to-text, transformer models, SaaS platform, caption
+generation, hashtag recommendation, text-to-video generation,         tion VI discusses limitations and ethical considerations, and
+digital creators.                                                     Section VII concludes with future work.
+
+                       I. I NTRODUCTION                                                    II. R ELATED W ORK
+
+   Digital creators increasingly share their work through sev-        A. Transformer-Based Content Generation
+eral platforms, including YouTube, Instagram, X, blogs, and              Many contemporary NLP systems are built on the trans-
+podcast services. Although the main idea may remain un-               former architecture introduced by Vaswani et al. [1]. Models
+changed, each platform has its own expectations for length,           such as BERT [2] and GPT-3 [3] showed how pretrained lan-
+tone, formatting, and presentation. A single video may there-         guage models can be adapted to many language understanding
+fore need to be converted into a short summary, a caption, a          and generation tasks, and T5 recast such tasks in a single text-
+set of hashtags, social-media posts, and promotional material.        to-text framework [18]. The Transformers library of Wolf et
+When these activities are done manually, preparing content for        al. [4] provides a common foundation for working with these
+publication becomes repetitive and slow.                              models and eases their integration into applications. Singh
+   Recent progress in artificial intelligence makes it possible to    et al. [8] studied transformer-based automated news summa-
+automate many of these tasks. Transformer models with strong          rization and reported advantages over conventional extractive
+language understanding and generation capabilities include            methods, which supports the use of transformer models for
+BERT [2], GPT-3 [3], and T5 [18]. Transformer-based summa-            condensing long-form content.
+rization techniques condense lengthy content while preserving
+crucial details [6], and Whisper offers reliable speech recog-        B. Speech-to-Text and Audio Processing
+nition across many languages and recording conditions [11].              Whisper was introduced by Radford et al. [11] as a large-
+   Despite these advances, creators frequently need several           scale weakly supervised speech recognition model. It performs
+separate tools for transcription, summarization, caption writ-        well under varied recording conditions after training on a large
+ing, hashtag selection, and social-media preparation. Moving          sample of web audio, which suits repurposing applications
+content between tools can produce inconsistent results and            in which uploaded recordings may contain background noise
+extra work.                                                           or uneven quality. In the proposed system Whisper forms
+the speech-to-text stage before the transcript is passed to the                                TABLE I
+remaining modules.                                                        S UMMARY OF R ELATED W ORK AND R ESEARCH C OVERAGE
+
+                                                                      System                    STT   Sum.      Cap.   Hash.    T2V
+C. Caption and Hashtag Generation
+                                                                      Radford et al. [11]        ✓      –        –       –        –
+   Caption generation can be viewed as a controlled text-             Aswin et al. [16]          ✓      ✓        –       –        –
+generation task: a useful caption stays connected to the source       Singh et al. [8]           –      ✓        –       –        –
+                                                                      Djenouri et al. [9], [14]  –      –        –       ✓        –
+content while matching the target platform and writing style.         Belhadi et al. [10]        –      –        –       ✓        –
+Hashtag recommendation has been studied using semantic                Hachaj and Miazga [15]     –      –        –       ✓        –
+similarity, deep learning, and pattern mining. Djenouri et            Kao et al. [17]            –      –        –       ✓        –
+                                                                      Raja et al. [5]            –      –        –       –       ✓
+al. [9] proposed a cognitive-inspired hashtag recommendation          Proposed system            ✓      ✓        ✓       ✓       ✓
+approach for Twitter data, and Belhadi et al. [10] exam-           STT = Speech-to-Text; Sum. = Summarization; Cap. = Caption Generation;
+ined pattern-mining algorithms for hashtag retrieval. Other          Hash. = Hashtag Recommendation; T2V = Text-to-Video Generation.
+studies addressed hashtag recommendation for multimedia
+data [14] and images [15], and resource-aware deep-learning
+approaches have been explored to improve recommendation
+efficiency [17].
+D. Video-to-Text and Text-to-Video
+  Aswin et al. [16] presented an NLP-driven method that com-
+bines semantic video summarization with automatic subtitle
+production, showing the value of integrating semantic analysis
+and speech processing. Raja et al. [5] explored deep-learning
+approaches to text-to-video generation, and Melnik et al. [13]
+surveyed video diffusion models and the relationship between
+generation quality and computational cost.
+E. Video Repurposing
+   Wu et al. [12] presented a large-scale dataset and bench-
+mark for repurposing user-generated video, highlighting the
+difference between a long-form source and the shorter versions
+needed by different platforms. Surveys of automatic text
+summarization show that abstractive methods apply across do-
+mains [6], [7], which supports a common processing pipeline
+for creator content.
+F. Existing Commercial Tools
+   Several commercial products address parts of the repurpos-
+ing problem. Opus Clip [22] extracts short clips from long
+videos, Repurpose.io [23] automates the distribution of audio      Fig. 1. Data flow for the end-to-end content repurposing process. Direct
+and video content across platforms, and Descript [24] supports     publishing and analytics are planned extensions.
+editing of audio and video through their transcripts. These
+tools each cover a subset of the tasks considered here and, to
+                                                                   these capabilities together through a common backend and
+our knowledge, none is documented in the research literature,
+                                                                   user interface; because it is built from pretrained components,
+so the platform is not compared against them quantitatively in
+                                                                   its contribution is one of system integration.
+this paper (see Section VI).
+G. Research Gap                                                             III. M ETHODOLOGY AND S YSTEM D ESIGN
+   Existing studies address important individual parts of the      A. System Architecture
+repurposing problem, and commercial tools cover subsets of           The platform has four layers. The presentation layer is a
+it, but these capabilities are distributed across different sys-   Next.js 15/React 19 application written in TypeScript. The
+tems. Table I summarizes the areas covered by the academic         application layer is a FastAPI service that exposes a REST
+approaches reviewed above. To the best of our knowledge, the       API under /api/v1 with Pydantic request schemas, JWT
+academic literature we surveyed does not describe a single         authentication, role-based access control, CORS handling, and
+creator-oriented implementation that combines speech-to-text,      request logging. The AI/service layer holds the AI pipelines,
+summarization, caption and hashtag generation, social-media        background generation jobs (Celery), and FFmpeg-based me-
+post generation, and optional promotional video generation         dia processing. The persistence layer uses an asynchronous
+in one end-to-end workflow. The proposed platform brings           SQLAlchemy ORM over SQLite for local deployment, with
+a normalized 26-table PostgreSQL schema (users, projects,                d) Social-media post generation: Platform-specific posts
+uploads, generated content, captions, summaries, hashtags,          are generated from the source content, the selected platform,
+media, analytics, and billing entities) designed for production,    and the selected tone, using separate templates for LinkedIn,
+and a file store for uploads and rendered media.                    Instagram, X (a numbered thread with each post limited to
+   AI models are accessed through a provider abstraction with       280 characters), Facebook, and YouTube descriptions, so that
+three interchangeable modes: a deterministic mock provider          the creator need not rewrite the same information manually.
+for development and testing, a hosted mode that calls the                e) Content-quality scoring: The platform also contains a
+OpenAI Whisper and chat APIs, and a local mode that runs            content-quality function that combines four normalized com-
+the open models described below. This lets the same pipeline        ponents: readability (Flesch reading ease, weight 0.30), senti-
+run on hosted or self-managed models without changes to the         ment confidence from a DistilBERT classifier (0.20), similarity
+rest of the system.                                                 to the source text using all-MiniLM-L6-v2 embeddings (0.35),
+   Users can provide video, audio, or text. Video and audio         and fit to a target length band (0.15). This score is available
+containers that FFmpeg can decode are accepted; for video,          through the API but is not shown on the dashboard and is not
+FFmpeg extracts the audio stream. Audio is passed to the            evaluated in this paper.
+speech-to-text module, and text input is normalized before
+                                                                    D. Video Editing Services
+NLP processing. The transcript or text is then passed in parallel
+to the summarization, caption, hashtag, and post-generation            Beyond generation, the backend provides FFmpeg-based
+modules, each of which also receives the platform and tone          editing operations that creators can apply to uploaded video:
+chosen by the user. Their outputs are collected, returned to the    trimming, splitting, merging, cropping, speed change, silence
+frontend in a structured form, and shown in a preview that the      removal, scene detection, audio extraction, subtitle generation
+user can edit. The main stages are shown in Fig. 1.                 and translation, SRT import and export, and voiceover syn-
+                                                                    thesis. These operations are part of the platform but are not
+B. Speech-to-Text Module                                            evaluated here.
+   The speech-to-text component uses the pretrained Whisper         E. Optional Text-to-Video Module
+large-v3 model [11] through the faster-whisper implementa-             The platform also offers an optional module that creates
+tion [27]. It converts audio extracted from uploaded video, or      short promotional videos from a textual description. It supports
+supplied directly, into a transcript with timestamps. The call      three modes: a hosted text-to-video model called through an
+uses beam search with a beam size of 5 and enables the built-       external API; an image-motion mode that generates a keyframe
+in voice-activity-detection (VAD) filter, which removes non-        and applies pan and zoom motion with FFmpeg; and a local
+speech segments before decoding. A language hint is optional;       pipeline that combines Stable Diffusion XL [25] keyframe
+when omitted, the language is detected automatically. The           generation with Stable Video Diffusion [26]. This module is
+pretrained model is used without any additional training or         not evaluated in the present work.
+fine-tuning.
+                                                                    F. Backend API
+C. NLP Content Generation                                             The FastAPI backend provides the REST endpoints in
+   The transcript or text is passed to the NLP pipeline, which      Table II. Protected routes use JWT-based authentication, and
+comprises four generation tasks.                                    long-running AI operations can run as asynchronous back-
+                                                                    ground tasks.
+     a) Summarization: A T5-base model [18] used off the
+shelf (no fine-tuning) generates abstractive summaries through      G. Frontend Dashboard
+the Hugging Face Transformers framework [4]. The input is              The React/Next.js frontend provides a responsive interface
+prefixed with the “summarize:” task prompt and truncated at         for uploading content, configuring generation options, review-
+1024 tokens; transcripts longer than this are not chunked,          ing generated results, and accessing previous sessions. Users
+so only their first 1024 tokens contribute to the summary.          can edit generated text before using it. Export supports copying
+Generation uses beam search with four beams and a length            text and downloading generated outputs; direct publishing to
+penalty of 2.0, with a maximum summary length of 150 tokens         social platforms is planned as a future enhancement.
+by default.
+     b) Caption generation: A GPT-based model [21] gen-             H. Data Storage
+erates captions. A prompt template is filled with the target           Each upload is recorded with its filename, type, size,
+platform and the selected tone (professional, casual, energetic,    duration, status, and owner, and generated content is linked
+or promotional), and the source content is sent as the user         to its source upload and project. The production design stores
+message.                                                            these records in PostgreSQL with UUID keys, foreign keys,
+     c) Hashtag recommendation: Hashtags are generated by           and JSONB metadata; the default local runtime uses SQLite.
+the language model from the source content and the target           Uploaded files and rendered videos are kept in a file store with
+platform, with 10 hashtags returned by default. The current         an S3-style abstraction. MongoDB schemas (for generation
+version does not rank hashtags against an external trend index.     payloads and analytics events) and a Redis cache are part of
+                             TABLE II                                                                      TABLE IV
+                     C ORE REST API E NDPOINTS                                  S PEECH - TO -T EXT W ORD E RROR R ATE BY C ONTENT C ATEGORY
+
+     Endpoint               Method    Description                                 Content Category        WER (%)   WER + Pre-filter (%)
+     /api/v1/upload         POST      Upload content                              Tech Tutorials            3.8            3.5
+     /api/v1/transcribe     POST      Speech-to-text                              Lifestyle Vlogs           6.1            5.4
+     /api/v1/summarize      POST      Generate summary                            Academic Lectures         4.9            4.6
+     /api/v1/captions       POST      Generate captions                           Promotional Videos        5.2            4.9
+     /api/v1/hashtags       POST      Recommend hashtags                          Blog-style Audio          6.6            5.8
+     /api/v1/posts          POST      Generate social posts                       Mean                      5.3            4.8
+     /api/v1/video-gen      POST      Generate video
+     /api/v1/history        GET       Retrieve sessions
+                                                                                                       TABLE V
+                                                                                    S UMMARIZATION Q UALITY (ROUGE S CORES , n = 50)
+                             TABLE III
+                I MPLEMENTATION T ECHNOLOGY S TACK                              Model                     ROUGE-1   ROUGE-2      ROUGE-L
+                                                                                Extractive baseline         0.421     0.198        0.389
+  Component                  Technology                                         T5-base (off-the-shelf)     0.512     0.263        0.481
+  Frontend                   Next.js 15 / React 19, TypeScript, Tailwind
+                             CSS
+  Backend API                FastAPI, Python 3, JWT, Celery (eager mode
+                             locally), optional Redis                                        V. R ESULTS AND D ISCUSSION
+  Speech-to-Text             Whisper large-v3 (faster-whisper)
+  Summarization              Hugging Face T5-base
+  Caption/Post Generation    OpenAI GPT-4o API (model configurable)         A. Evaluation Methodology
+  Text-to-Video              Hosted API; SDXL + SVD; FFmpeg
+  Embeddings / sentiment     all-MiniLM-L6-v2; DistilBERT SST-2                The pipeline was evaluated on 50 content samples covering
+  Database                   SQLite (local); PostgreSQL schema (produc-     five categories: technology tutorials, lifestyle vlogs, academic
+                             tion design)                                   lectures, promotional product videos, and blog-style audio
+                                                                            essays. The evaluation considered transcription accuracy, sum-
+                                                                            marization quality, caption quality, hashtag relevance, semantic
+the design but are not used by the default local runtime, and               similarity, and processing time. WER measured transcription;
+trend-based hashtag caching is not implemented.                             ROUGE-1, ROUGE-2, and ROUGE-L [20] measured sum-
+                                                                            marization; captions were rated for relevance and creativity
+                      IV. I MPLEMENTATION                                   on a five-point scale; and hashtags were measured with Pre-
+A. Technology Stack                                                         cision@10.
+                                                                               [AUTHORS TO COMPLETE: (a) where the 50 samples
+  The main technologies are listed in Table III.
+                                                                            came from, their durations, and their language(s); (b)
+                                                                            how reference transcripts and reference summaries were
+B. Processing Pipeline
+                                                                            produced; (c) which extractive baseline was used; (d) the
+   The pipeline starts when a user uploads a content item.                  ROUGE variant and whether stemming was used, and why
+The backend identifies the input type and selects the pre-                  ROUGE-L (0.481) is close to ROUGE-1 (0.512); (e) for
+processing step: FFmpeg extracts the audio stream for video,                captions, the number of raters, the rubric, and inter-rater
+audio goes directly to speech-to-text, and text is normalized.              agreement; (f) for hashtags, how relevance was judged, the
+After transcription, when required, the resulting text is passed            number of queries, and how the static keyword-matching
+to the summarization, caption, hashtag, and post-generation                 baseline works; (g) which provider mode produced the
+components, and the outputs are returned to the frontend in                 results (local models or hosted APIs), since the mock
+structured form. The total processing time is decomposed as                 provider returns template text and must not have been
+                                                                            used.]
+         Ttotal = Tupload + TSTT + TNLP + Tgen + Tpost ,              (1)      Each category contains about ten samples, so per-category
+where Tupload is upload and validation time, TSTT is speech-                differences are indicative only; no confidence intervals or
+to-text time, TNLP is NLP processing time, Tgen is additional               significance tests are reported.
+content-generation time, and Tpost is response preparation time.
+A per-stage measurement of these terms is left for future work              B. Transcription Performance
+(Section VII).                                                                 The transcription results are in Table IV. Whisper large-v3
+                                                                            achieved a mean WER of 5.3%. With the pre-filter used dur-
+C. Hardware Requirements
+                                                                            ing evaluation, which removes non-speech segments through
+   For client-side access, an Intel i5-class computer or equiva-            voice-activity detection [AUTHORS TO CONFIRM that the
+lent, 8 GB of RAM, and a recent web browser are sufficient.                 pre-filter in Table IV is the VAD filter], the mean WER fell
+The server requires a multi-core CPU and sufficient memory                  to 4.8%. Technology tutorials gave the lowest WER and blog-
+for the backend services. GPU acceleration is particularly                  style audio the highest, which shows that the characteristics
+useful for Whisper inference and video generation.                          of the source recording affect transcription quality.
+C. Summarization Quality                                          G. Video Analysis Interface
+   The summarization results are in Table V. The off-the-            The platform provides a video analysis view (Fig. 3) that
+shelf T5-base model obtained higher scores than the extractive    offers two ways to shorten an uploaded video: individual short
+baseline on all three ROUGE measures, with a ROUGE-1 F1           clips, or a condensed 30-second recap (Fig. 4). In the current
+of 0.512 and a ROUGE-L of 0.481. These results indicate that      version this view is a prototype interface. It divides the video
+the generated summaries retain important information from         timeline at fixed proportions of its duration into three candidate
+the reference summaries in a shorter form. The comparison         clips and a four-stage recap (hook and problem, methodol-
+is limited to a single extractive baseline; other abstractive     ogy, breakthrough, takeaway), and the stage descriptions are
+models, including the GPT-based model already used for            templates. The stages are not yet selected by analyzing the
+captions, were not compared. During evaluation the CPU-only       transcript or the video content, and they are not evaluated.
+summarization configuration needed roughly 1.8 s per 1,000        Content-aware key-moment selection, using Whisper times-
+words.                                                            tamps and the language model, is planned (Section VII).
+                                                                  H. Discussion
+D. Caption and Hashtag Relevance
+                                                                     The evaluation shows that the platform can connect sev-
+   Generated captions had a mean relevance score of 4.1 out of
+                                                                  eral content-processing tasks within one workflow. Whisper
+5 (standard deviation 0.6) and a mean creativity score of 3.9
+                                                                  provided useful transcripts across the evaluated categories,
+out of 5. No baseline captions (for example, a plain prompt
+                                                                  T5-base obtained higher ROUGE scores than the extractive
+without platform or tone conditioning) were rated, so these
+                                                                  baseline, captions received a high relevance score, and the
+scores show absolute quality only.
+                                                                  hashtag component achieved a higher Precision@10 than the
+   The hashtag component reached a Precision@10 of 0.74,
+                                                                  static keyword-matching baseline. The modular design also
+compared with 0.58 for a static keyword-matching baseline,
+                                                                  makes components easy to maintain and replace as models and
+which suggests that model-generated, content-aware hashtags
+                                                                  content requirements change. Computational needs differ by
+were judged more relevant than static keyword matching.
+                                                                  task: text operations are generally less demanding than video
+   We also computed the cosine similarity between sentence        generation. The creativity score of 3.9 out of 5 leaves room
+embeddings (all-MiniLM-L6-v2 [19]) of the source transcript       for improvement when a creator wants captions to follow a
+and the generated summaries and captions; the average was         particular writing style closely.
+0.81 across the evaluation set. Because no baseline similarity
+(for example, between unrelated texts) is reported, this figure       VI. L IMITATIONS AND E THICAL C ONSIDERATIONS
+indicates topical overlap with the source but is not a measure    A. Limitations
+of factual faithfulness. Because the captions and posts come
+                                                                       a) Evaluation scope: The evaluation is preliminary. It
+from a generative language model, factual-consistency checks
+                                                                  uses 50 samples (about ten per category) without confidence
+are still needed (Section VI).
+                                                                  intervals, a single extractive baseline for summarization, no
+E. Platform-Specific Output                                       baseline for captions, and a static keyword baseline for hash-
+                                                                  tags. The central claims, namely that platform-specific adapta-
+   As Fig. 2 shows, users choose a target platform and tone and   tion is effective and that the workflow reduces manual effort,
+then review a preview of the generated post for each platform.    are not directly measured: there is no per-platform check of
+The same source text yields different structures per platform;    length, format, or tone, no human preference test against non-
+for example, the LinkedIn preview in Fig. 2 uses a hook line,     adapted output, and no user study or timing comparison with
+a short list of points, and a closing question. A systematic      a manual workflow or the commercial tools in Section II-F.
+evaluation of length and format compliance per platform, and           b) Faithfulness: Captions and posts are generated by a
+of tone adherence, has not yet been carried out.                  language model and may contain statements that the source
+                                                                  does not support. The platform does not check factual con-
+F. End-to-End Latency                                             sistency automatically, so creators must review generated text
+   Total processing time depends on the input type and the        before publishing it under their name; the preview-and-edit
+requested operations, which may include transcription, sum-       step is intended to support this.
+marization, caption generation, hashtag recommendation, and            c) Input length and audio quality: Summarization trun-
+post generation. Under its current operating workload the         cates inputs at 1024 tokens without chunking, so long tran-
+dashboard reports an average processing time of 18.4 s and        scripts are only partly summarized. Transcription errors rise
+an API latency of 212 ms (Fig. 5). These values describe          for less controlled recordings, as the higher WER on blog-
+the operating state of the implemented platform and not a         style audio (6.6%) and lifestyle vlogs (6.1%) shows.
+controlled benchmark, and they cover whole requests, whereas           d) Languages: Multilingual operation was not evalu-
+the 1.8 s per 1,000 words figure above covers only the CPU        ated. Whisper itself is multilingual, but its accuracy varies
+summarization stage; the two are therefore not directly com-      by language, and T5-base is trained mainly on English, so
+parable. Video generation needs additional processing time        results reported here should not be assumed to hold for other
+because of rendering.                                             languages.
+Fig. 2. Platform-specific content generation and preview: the user selects a target platform and tone (left) and reviews the generated key takeaways and the
+LinkedIn preview (right).
+
+
+
+
+                                                  Fig. 3. Video upload and analysis interface (prototype).
+
+
+
+    e) Prototype and unevaluated modules: The key-moment                       are sent to that third-party service. Deployments that handle
+view is template-based (Section V-G), and the text-to-video                    confidential material should use self-hosted models or obtain
+module is not evaluated for quality, time, or cost.                            the content owner’s consent.
+                                                                                    d) Responsible use: Generated captions and posts can
+B. Ethical Considerations
+                                                                               be inaccurate or misleading if published without review. We
+     a) Copyright and ownership: Generated outputs derive                      therefore position the system as an assistant that keeps the
+from content the user uploads. Users must hold the rights to                   creator in control through preview and editing, not as a tool
+the media they upload, and ownership and licensing of AI-                      for unattended publishing.
+generated text and video depend on the applicable jurisdiction
+and on the terms of the underlying model providers.                                      VII. C ONCLUSION AND F UTURE W ORK
+     b) Disclosure: Some platforms require, and audiences                        This paper presented an AI-powered content repurposing
+may expect, disclosure when content is AI-generated or AI-                     platform that combines speech transcription, summarization,
+assisted. The platform leaves this decision to the creator and                 caption generation, hashtag recommendation, social-media
+does not label content automatically.                                          post generation, and optional promotional video generation
+     c) Privacy: Access to stored content is protected by JWT                  in a single workflow. On 50 samples from five categories,
+authentication and role-based authorization, and passwords are                 the speech-to-text component reached a mean WER of 5.3%,
+hashed with bcrypt. In local mode, transcription and generation                the T5-based summarizer obtained ROUGE-1, ROUGE-2, and
+run on the platform’s own infrastructure, but when hosted APIs                 ROUGE-L scores of 0.512, 0.263, and 0.481, and the hashtag
+are used, audio or transcripts of possibly unpublished content                 component reached a Precision@10 of 0.74 against 0.58 for
+                       Fig. 4. Condensed 30-second recap view with its four-stage timeline (prototype; stages are template-based).
+
+
+
+                                                                                    cap stages from transcript timestamps and the language
+                                                                                    model.
+                                                                                  • Trend-aware hashtags: ranking hashtags against a doc-
+                                                                                    umented trend data source.
+                                                                                  • Creator personalization and publishing: using prior
+                                                                                    posts to match a creator’s style, and secure OAuth-based
+                                                                                    direct publishing.
+                                                                               [AUTHORS TO ADD: a one-sentence statement on
+                                                                               whether the dataset and code are available (for example,
+                                                                               a repository link or “available on request”).]
+
+                                                                                                              R EFERENCES
+
+Fig. 5. Dashboard excerpt showing average processing time and API latency       [1] A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez,
+under the current workload (operational values, not a controlled benchmark).        L. Kaiser, and I. Polosukhin, “Attention is all you need,” in Proc. Adv.
+                                                                                    Neural Inf. Process. Syst. (NeurIPS), 2017.
+                                                                                [2] J. Devlin, M.-W. Chang, K. Lee, and K. Toutanova, “BERT: Pre-training
+                                                                                    of deep bidirectional transformers for language understanding,” in Proc.
+the static baseline. The implemented platform reports an aver-                      NAACL-HLT, vol. 1, 2019, pp. 4171–4186, doi: 10.18653/v1/N19-1423.
+age processing time of 18.4 s under its current workload. Its                   [3] T. B. Brown, B. Mann, N. Ryder, et al., “Language models are few-shot
+main advantage is that several content-transformation tasks are                     learners,” in Proc. Adv. Neural Inf. Process. Syst. (NeurIPS), vol. 33,
+                                                                                    2020, pp. 1877–1901.
+available through one workflow, so creators can upload source                   [4] T. Wolf, L. Debut, V. Sanh, et al., “Transformers: State-of-the-art natural
+content, generate outputs, review them, and download the                            language processing,” in Proc. EMNLP: System Demonstrations, 2020,
+results without moving between separate tools. Multilingual                         pp. 38–45, doi: 10.18653/v1/2020.emnlp-demos.6.
+                                                                                [5] S. Raja, M. S., and P. J., “Text to video generation using deep learning,”
+operation, including Indian languages, was not evaluated here                       in Proc. 8th Int. Conf. Sci. Technol. Eng. Math. (ICONSTEM), Chennai,
+and is future work.                                                                 India, 2023, pp. 1–7, doi: 10.1109/ICONSTEM56934.2023.10142725.
+   Future work will concentrate on:                                             [6] B. Khan, Z. A. Shah, M. Usman, I. Khan, and B. Niazi, “Exploring the
+                                                                                    landscape of automatic text summarization: A comprehensive survey,”
+   • Stronger evaluation: a fully documented protocol with                          IEEE Access, vol. 11, pp. 109819–109840, 2023, doi: 10.1109/AC-
+     confidence intervals, additional baselines (BART, PE-                          CESS.2023.3322188.
+                                                                                [7] M. Wang, M. Wang, F. Yu, Y. Yang, J. Walker, and J. Mostafa,
+     GASUS, and the GPT-based model for summaries; a                                “A systematic review of automatic text summarization for biomedical
+     plain prompt for captions), per-platform format and tone                       literature and EHRs,” J. Amer. Med. Inform. Assoc., vol. 28, no. 10, pp.
+     checks, a factual-consistency check, and a user study                          2287–2297, 2021, doi: 10.1093/jamia/ocab143.
+                                                                                [8] P. Singh, P. Kashetty, A. S. R. T. Reddy, G. S. Teja, and V. Anusha,
+     comparing the platform with a manual workflow and                              “Automated news summarization using transformers,” in Proc. Intell.
+     existing tools.                                                                Syst. Mach. Learn. Conf., Hyderabad, India, 2024, pp. 693–697, doi:
+   • Efficiency measurement: a controlled benchmark with                            10.1109/ISML60050.2024.11007399.
+     a per-stage breakdown of Eq. (1), hardware details, and                    [9] Y. Djenouri, A. Belhadi, G. Srivastava, and J. C.-W. Lin, “Toward a
+                                                                                    cognitive-inspired hashtag recommendation for Twitter data analysis,”
+     the API cost of the language model.                                            IEEE Trans. Comput. Social Syst., vol. 9, no. 6, pp. 1748–1757, 2022,
+   • Multilingual support: multilingual summarization and                           doi: 10.1109/TCSS.2022.3169838.
+     generation models, with per-language evaluation, for En-                  [10] A. Belhadi, Y. Djenouri, J. C.-W. Lin, C. Zhang, and A. Cano,
+                                                                                    “Exploring pattern mining algorithms for hashtag retrieval problem,”
+     glish, Kannada, Telugu, Hindi, and other languages.                            IEEE Access, vol. 8, pp. 10569–10583, 2020, doi: 10.1109/AC-
+   • Content-aware key moments: selecting clips and re-                             CESS.2020.2964682.
+[11] A. Radford, J. W. Kim, T. Xu, G. Brockman, C. McLeavey, and I.
+     Sutskever, “Robust speech recognition via large-scale weak supervision,”
+     in Proc. Int. Conf. Mach. Learn. (ICML), vol. 202, 2023, pp. 28492–
+     28518.
+[12] Y. Wu, W. Zhu, J. Cao, Y. Lu, B. Li, W. Chi, Z. Qiu, L. Su, H. Zheng,
+     J. Wu, and X. Yang, “Video repurposing from user generated content:
+     A large-scale dataset and benchmark,” in Proc. AAAI Conf. Artif. Intell.,
+     vol. 39, no. 8, 2025, pp. 8487–8495.
+[13] A. Melnik, M. Ljubljanac, C. Lu, Q. Yan, W. Ren, and H. Ritter, “Video
+     diffusion models: A survey,” Trans. Mach. Learn. Res., 2024.
+[14] Y. Djenouri, A. Belhadi, G. Srivastava, and J. C.-W. Lin, “Deep learning
+     based hashtag recommendation system for multimedia data,” Inf. Sci.,
+     vol. 609, pp. 1506–1517, 2022, doi: 10.1016/j.ins.2022.07.132.
+[15] T. Hachaj and J. Miazga, “Image hashtag recommendations using a
+     voting deep neural network and associative rules mining approach,”
+     Entropy, vol. 22, no. 12, Art. no. 1351, 2020, doi: 10.3390/e22121351.
+[16] V. B. Aswin, M. Javed, P. Parihar, K. Aswanth, C. R. Druval, A. Dagar,
+     and C. V. Aravinda, “NLP-driven ensemble-based automatic subtitle
+     generation and semantic video summarization technique,” in Advances in
+     Artificial Intelligence and Data Engineering, vol. 1133. Springer, 2021,
+     pp. 1–13, doi: 10.1007/978-981-15-3514-7 1.
+[17] D. Kao, K. T. Lai, and M. S. Chen, “An efficient and resource-aware
+     hashtag recommendation using deep neural networks,” in Advances in
+     Knowledge Discovery and Data Mining, Lecture Notes in Computer
+     Science, vol. 11440. Springer, 2019, pp. 150–162, doi: 10.1007/978-3-
+     030-16145-3 12.
+[18] C. Raffel, N. Shazeer, A. Roberts, K. Lee, S. Narang, M. Matena, Y.
+     Zhou, W. Li, and P. J. Liu, “Exploring the limits of transfer learning
+     with a unified text-to-text transformer,” J. Mach. Learn. Res., vol. 21,
+     no. 140, pp. 1–67, 2020.
+[19] N. Reimers and I. Gurevych, “Sentence-BERT: Sentence embeddings
+     using Siamese BERT-networks,” in Proc. EMNLP-IJCNLP, 2019, pp.
+     3982–3992.
+[20] C.-Y. Lin, “ROUGE: A package for automatic evaluation of summaries,”
+     in Text Summarization Branches Out, 2004, pp. 74–81.
+[21] OpenAI, “GPT-4o system card,” arXiv:2410.21276, 2024.
+[22] OpusClip, “AI video clipping tool.” [Online]. Available: https://www.
+     opus.pro. Accessed: Dec. 12, 2026.
+[23] Repurpose.io, “Automated content repurposing and distribution.” [On-
+     line]. Available: https://repurpose.io. Accessed: Dec. 12, 2026.
+[24] Descript, “AI video and audio editor.” [Online]. Available: https://www.
+     descript.com. Accessed: Dec. 12, 2026.
+[25] D. Podell, Z. English, K. Lacey, et al., “SDXL: Improving latent dif-
+     fusion models for high-resolution image synthesis,” arXiv:2307.01952,
+     2023.
+[26] A. Blattmann, T. Dockhorn, S. Kulal, et al., “Stable Video Dif-
+     fusion: Scaling latent video diffusion models to large datasets,”
+     arXiv:2311.15127, 2023.
+[27] SYSTRAN, “faster-whisper.” [Online]. Available: https://github.com/
+     SYSTRAN/faster-whisper
+

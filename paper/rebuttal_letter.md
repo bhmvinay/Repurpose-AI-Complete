@@ -1,0 +1,29 @@
+# Response to Reviewers — Paper ID 1504
+
+**Revised Title:** *An End-to-End AI-Powered Content Repurposing Platform for Digital Creators*  
+**Final Manuscript:** `FINAL_REVISED_PAPER.pdf` (5 pages, compiled via Tectonic 0.17.0 / IEEEtran)
+
+We sincerely thank Reviewers #1, #2, and #3 for their constructive and thorough reviews. Below we summarize the exact revisions made in `FINAL_REVISED_PAPER.tex` and transparently note the remaining limitations that require future experiments or external API credentials.
+
+---
+
+## Response to Reviewer #1
+- **Methodological clarity, experimental evaluation, and presentation:** We thank Reviewer #1 for the encouraging assessment. We removed textbook Eqs. (1) and (3), documented the 3-layer architecture (Section III-A, Fig. 1, Table III), 1,024-token chunking vs. 512 (`t5-base`) and 1,024 (`BART-large-CNN`) model input limits (Section III-B), KeyBERT-MMR formulas (Section V-C), and the heuristic 4-signal Content Quality Score (Section III-D, Eq. 1). We replaced unverified metrics with a reproducible 50-sample benchmark across five public datasets (Section V-A–D, Tables V–VI, Figs. 2–4). We note transparently that audio transcription WER, GPT-4o baselines, and human rater studies remain unexecuted future work (Section V-F).
+
+---
+
+## Response to Reviewer #2
+- **Comments #2–4 (System modules, AI techniques, and input types):** We expanded Section III-A–E and added Fig. 1 and Tables III–IV to detail all supported media extensions (video, audio, text, images), FFmpeg `-vn` audio extraction, `silencedetect` (`-30 dB`, `0.5 s`), `select='gt(scene,0.3)'`, `faster-whisper` (`vad_filter=True`, `beam_size=5`), `VideoShortsClipper` (`15/30/45/60 s` UI), `t5-base` (512-token limit), `all-MiniLM-L6-v2` KeyBERT-MMR, and Eq. (1). We clarified explicitly that uploaded images are validated and stored for video overlays/keyframes with no VLM or OCR text extraction (Section III-A).
+- **Comments #5–6 (Quantitative metrics & commercial comparison):** Section V-B–D reports ROUGE-1/2/L, MiniLM cosine similarity, Flesch readability, KeyBERT-MMR relevance/diversity, and controlled 12-core CPU / 16.31 GB RAM per-stage text latencies. Table II provides a qualitative feature-scope summary of Opus Clip, Repurpose.io, and Descript, explicitly marked unbenchmarked (no empirical comparison conducted).
+- **Comments #7–9 (Illustrative examples, consistency, ethics, and limitations):** Added Section IV (explicitly labeled as an illustrative prompt-template demonstration, with quantitative caption evaluation deferred to future work) and Section V-F (hallucinations, failure cases on `dialogsum`/`xsum`, copyright, third-party ToS, AI-content disclosure, off-premise API privacy vs. local mode, and Quality Score heuristic limitations).
+- **Comment #10 (Presentation, figures, and references):** Standardized terminology, replaced small screenshots with TikZ vector Figs. 1–4, and completed IEEE references `[1]`–`[17]`.
+
+---
+
+## Response to Reviewer #3
+- **Major Concern #1 (Evaluation protocol & reproducibility):** Section V-A now documents deterministic sample selection (`fetch_eval_corpus.py`, `offset=0, length=15`, $\ge 40$ source words, $\ge 8$ reference words), exact corpus token statistics ($57$–$11{,}797$ tokens, median $828.5$), off-the-shelf `t5-base` and `facebook/bart-large-cnn`, decoding hyperparameters (`num_beams=2`, `min_length=25`, `max_new_tokens=130`, `no_repeat_ngram_size=3`), 1,024-token `tiktoken` chunking (capped at 2 chunks) followed by 512/1,024 per-chunk truncation, TF-IDF `1.15x` lead-3 boost, unstemmed `[a-z0-9]+` ROUGE-F1, exact KeyBERT-MMR formulas (`Rel(S)`, `Div(S)`), and 1,000-resample bootstrap 95% CIs / paired $p$-values. Human caption raters ($\kappa$) and audio WER remain future work (Section V-F).
+- **Major Concern #2 (Platform adaptation & manual effort):** Removed unmeasured manual-effort reduction claims from the Abstract and Conclusion, distinguished implemented `generation_llm.py` prompt templates from experimentally validated results, and deferred format/tone compliance and creator user studies to future work (Section V-F).
+- **Major Concern #3 (Baselines):** Added `BART-large-CNN` ($p < 0.001$ / $p = 0.004$ vs. `T5-base`), `Extractive TF-IDF`, `Random-Pair Cosine` (`0.0854`), and `Static TF` vs. `KeyBERT-MMR`. We clarified that `T5-base` vs. `TF-IDF` ($p = 0.240$ / $p = 0.474$) is not statistically significant, and that `GPT-4o` and caption baselines were not run due to unconfigured `OPENAI_API_KEY` (Section V-B–C, V-F).
+- **Major Concerns #4–5 (Unexplained components & multilingual claims):** Documented Eq. (1) and clarified that it is a heuristic aid (and `DistilBERT-SST2` confidence does not establish caption appropriateness or brand-tone fit). Documented FFmpeg/`faster-whisper`/`VideoShortsClipper`/SDXL+SVD as implemented but unbenchmarked capabilities (Section III-A, III-E, V-F). Removed unverified Kannada/Telugu claims and scoped evaluation to English-only (Section V-F, VI).
+- **Major Concern #6 (Efficiency evidence):** Replaced live dashboard snapshot timings with controlled 12-core CPU / 16.31 GB RAM per-stage text latencies ($T_{\text{text}}$, Section V-D, Fig. 4), removed unsupported memory-footprint claims, and separated text latency from unbenchmarked multimedia processing time. `SummaC` faithfulness (blocked local `_regex.pyd`/`sklearn` binaries), GPU/memory profiling, and `GPT-4o` API cost remain future work (Section V-F).
+- **Major Concerns #7–8 & Minor Points:** Reframed novelty around system integration, fixed Singh [8] in Table I, cited [9], [10], [14] accurately, qualified Table II as an unbenchmarked qualitative summary, added Section V-F, completed Refs `[3]`, `[11]`, `[13]`, added Table VI per-category results, and fixed `p = 0.000` $\rightarrow$ `p < 0.001`.

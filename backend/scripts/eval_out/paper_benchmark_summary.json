@@ -1,0 +1,204 @@
+{
+  "n_samples": 50,
+  "systems": {
+    "extractive_tfidf": {
+      "rouge1": [
+        0.2645,
+        0.2319,
+        0.2944
+      ],
+      "rouge2": [
+        0.0807,
+        0.0582,
+        0.105
+      ],
+      "rougeL": [
+        0.189,
+        0.1632,
+        0.2144
+      ],
+      "cosine_sim": [
+        0.6248,
+        0.5626,
+        0.6829
+      ],
+      "flesch_ease": [
+        48.26,
+        43.6091,
+        53.4
+      ],
+      "p_vs_t5_rouge1": 0.24,
+      "p_vs_t5_rougeL": 0.474
+    },
+    "t5_base": {
+      "rouge1": [
+        0.2843,
+        0.2561,
+        0.3119
+      ],
+      "rouge2": [
+        0.0887,
+        0.0694,
+        0.1091
+      ],
+      "rougeL": [
+        0.1986,
+        0.1784,
+        0.2209
+      ],
+      "cosine_sim": [
+        0.7144,
+        0.6744,
+        0.7503
+      ],
+      "flesch_ease": [
+        44.7878,
+        39.8228,
+        49.667
+      ]
+    },
+    "bart_large_cnn": {
+      "rouge1": [
+        0.3413,
+        0.3085,
+        0.3733
+      ],
+      "rouge2": [
+        0.1395,
+        0.1145,
+        0.1668
+      ],
+      "rougeL": [
+        0.2353,
+        0.2089,
+        0.264
+      ],
+      "cosine_sim": [
+        0.7114,
+        0.6784,
+        0.742
+      ],
+      "flesch_ease": [
+        44.2078,
+        39.2421,
+        49.3425
+      ],
+      "p_vs_t5_rouge1": 0.0,
+      "p_vs_t5_rougeL": 0.004
+    }
+  },
+  "by_category": {
+    "Academic_Technical": {
+      "extractive_tfidf": {
+        "rouge1": 0.2126,
+        "rouge2": 0.0452,
+        "rougeL": 0.1431,
+        "cosine_sim": 0.3701
+      },
+      "t5_base": {
+        "rouge1": 0.3305,
+        "rouge2": 0.105,
+        "rougeL": 0.193,
+        "cosine_sim": 0.7912
+      },
+      "bart_large_cnn": {
+        "rouge1": 0.3964,
+        "rouge2": 0.1477,
+        "rougeL": 0.2374,
+        "cosine_sim": 0.7736
+      }
+    },
+    "Blog_Editorial": {
+      "extractive_tfidf": {
+        "rouge1": 0.1797,
+        "rouge2": 0.0282,
+        "rougeL": 0.1176,
+        "cosine_sim": 0.6977
+      },
+      "t5_base": {
+        "rouge1": 0.192,
+        "rouge2": 0.037,
+        "rougeL": 0.1384,
+        "cosine_sim": 0.7285
+      },
+      "bart_large_cnn": {
+        "rouge1": 0.2169,
+        "rouge2": 0.0518,
+        "rougeL": 0.1285,
+        "cosine_sim": 0.746
+      }
+    },
+    "Conversational_Dialogue": {
+      "extractive_tfidf": {
+        "rouge1": 0.2708,
+        "rouge2": 0.063,
+        "rougeL": 0.2221,
+        "cosine_sim": 0.7156
+      },
+      "t5_base": {
+        "rouge1": 0.2175,
+        "rouge2": 0.0441,
+        "rougeL": 0.1736,
+        "cosine_sim": 0.6966
+      },
+      "bart_large_cnn": {
+        "rouge1": 0.2554,
+        "rouge2": 0.0812,
+        "rougeL": 0.1786,
+        "cosine_sim": 0.6316
+      }
+    },
+    "Longform_Policy": {
+      "extractive_tfidf": {
+        "rouge1": 0.3439,
+        "rouge2": 0.1503,
+        "rougeL": 0.2384,
+        "cosine_sim": 0.6224
+      },
+      "t5_base": {
+        "rouge1": 0.3494,
+        "rouge2": 0.1428,
+        "rougeL": 0.2319,
+        "cosine_sim": 0.7024
+      },
+      "bart_large_cnn": {
+        "rouge1": 0.3908,
+        "rouge2": 0.1783,
+        "rougeL": 0.2683,
+        "cosine_sim": 0.6894
+      }
+    },
+    "News_Articles": {
+      "extractive_tfidf": {
+        "rouge1": 0.3156,
+        "rouge2": 0.1167,
+        "rougeL": 0.2236,
+        "cosine_sim": 0.7182
+      },
+      "t5_base": {
+        "rouge1": 0.3324,
+        "rouge2": 0.1149,
+        "rougeL": 0.2559,
+        "cosine_sim": 0.6532
+      },
+      "bart_large_cnn": {
+        "rouge1": 0.4469,
+        "rouge2": 0.2383,
+        "rougeL": 0.3639,
+        "cosine_sim": 0.7165
+      }
+    }
+  },
+  "random_pair_cosine": [
+    0.0854,
+    0.0497,
+    0.1237
+  ],
+  "latency_sec_mean": {
+    "chunk": 0.017,
+    "extractive": 0.0017,
+    "t5_base": 7.704,
+    "bart_large_cnn": 8.9677,
+    "embed": 0.1307
+  }
+}

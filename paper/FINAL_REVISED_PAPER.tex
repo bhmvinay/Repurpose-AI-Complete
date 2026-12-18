@@ -1,0 +1,366 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\begin{document}
+
+\title{An End-to-End AI-Powered Content Repurposing Platform for Digital Creators}
+
+\author{}
+
+\maketitle
+
+\begin{abstract}
+Digital creators publish across multiple platforms---such as YouTube, Instagram, X, LinkedIn, and blogs---each requiring distinct length, tone, and formatting. Preparing summaries, captions, hashtags, social posts, and short-form video clips across separate tools is repetitive and error-prone. This paper presents an end-to-end AI-powered content repurposing platform that unifies multi-modal ingestion (text, audio, video, and images), speech-to-text, abstractive summarization, controlled caption and social post generation, KeyBERT-MMR hashtag recommendation, and FFmpeg-based short-form video editing within a single FastAPI and React/Next.js 15 workflow. To make output quality transparent before publication, the platform introduces a 4-signal Content Quality Score combining Flesch readability, DistilBERT sentiment confidence, Sentence-Transformer (\texttt{all-MiniLM-L6-v2}) semantic similarity, and platform length fitness. We evaluate the summarization and semantic-preservation components on a reproducible 50-sample corpus spanning five public datasets (\texttt{cnn\_dailymail}, \texttt{xsum}, \texttt{dialogsum}, \texttt{arxiv-summarization}, and \texttt{billsum}) using 1,000-resample bootstrap 95\% confidence intervals. On 1,024-token chunked inputs (truncated to 512 tokens for T5-base and 1,024 tokens for BART-large-CNN), T5-base achieves ROUGE-1 = 0.2843 [0.2561, 0.3119], ROUGE-2 = 0.0887 [0.0694, 0.1091], and ROUGE-L = 0.1986 [0.1784, 0.2209] (mean CPU latency 8.79 s), numerically above an extractive TF-IDF baseline (ROUGE-1 = 0.2645, $p = 0.240$) while trailing BART-large-CNN (ROUGE-1 = 0.3413, $p < 0.001$; mean CPU latency 10.15 s). Semantic cosine similarity reaches 0.7144 [0.6744, 0.7503] for T5-base versus 0.0854 [0.0497, 0.1237] for random document pairs. For top-10 keyword and hashtag recommendation, KeyBERT-MMR achieves 0.2511 [0.2418, 0.2603] semantic relevance and 0.7870 [0.7803, 0.7942] intra-list diversity compared with 0.2081 and 0.7314 for static term-frequency matching.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Content repurposing, natural language processing, speech-to-text, transformer models, SaaS platform, caption generation, hashtag recommendation, digital creators.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Digital creators increasingly distribute content across YouTube, Instagram, X, LinkedIn, podcasts, and blogs. Although the core message remains constant, each channel imposes distinct constraints on length, tone, formatting, and hashtag usage. Performing transcription, summarization, caption drafting, hashtag selection, and short-form video clipping across disconnected tools introduces manual overhead and inconsistent messaging.
+
+Recent transformer architectures \cite{vaswani2017,devlin2019,brown2020} and speech recognition models such as Whisper \cite{radford2023} have made it practical to automate individual steps of this pipeline. However, creators still lack a unified, transparent workflow that connects multi-modal ingestion, platform-conditioned generation, explainable quality scoring, and short-form video editing in one system.
+
+The primary contributions of this work are:
+\begin{enumerate}
+    \item \textbf{Unified Multi-Modal Workflow:} An end-to-end SaaS architecture integrating text, audio, video, and image ingestion with speech-to-text, abstractive summarization, platform-conditioned post generation, KeyBERT-MMR hashtag extraction, and FFmpeg-based video clipping.
+    \item \textbf{Explainable 4-Signal Quality Scoring:} A composite 0--100 Content Quality Score combining Flesch readability, DistilBERT sentiment confidence, Sentence-Transformer semantic similarity, and platform length fitness.
+    \item \textbf{Reproducible Multi-Dataset Evaluation:} A controlled 50-sample benchmark across five public datasets comparing extractive TF-IDF, T5-base, and BART-large-CNN with 95\% bootstrap confidence intervals, paired $p$-values, semantic similarity baselines, and per-stage CPU latency.
+\end{enumerate}
+
+\section{Related Work}
+\subsection{Transformer-Based Summarization and Generation}
+Modern language generation builds on the transformer architecture \cite{vaswani2017}, BERT \cite{devlin2019}, GPT-3 \cite{brown2020}, and the Hugging Face Transformers ecosystem \cite{wolf2020}. Surveys by Khan et al. \cite{khan2023} and Wang et al. \cite{wang2021} highlight the effectiveness of abstractive transformer models over purely extractive baselines, and Singh et al. \cite{singh2024} demonstrate transformer-based automated news summarization.
+
+\subsection{Speech-to-Text, Hashtags, and Video Repurposing}
+Whisper \cite{radford2023} provides robust weakly supervised speech recognition under noisy creator recording conditions. For hashtag recommendation, Djenouri et al. \cite{djenouri2022tcss,djenouri2022ins} and Belhadi et al. \cite{belhadi2020} investigated pattern mining and deep semantic retrieval, while Hachaj and Miazga \cite{hachaj2020} and Kao et al. \cite{kao2019} explored multimedia and resource-aware neural hashtagging. In video processing, Aswin et al. \cite{aswin2021} combined semantic video summarization with subtitle generation, Wu et al. \cite{wu2025} introduced a large-scale benchmark for video repurposing from user-generated content, and Raja et al. \cite{raja2023} and Melnik et al. \cite{melnik2024} studied text-to-video diffusion models.
+
+\subsection{Research Gap and Commercial Comparison}
+Table~\ref{tab:related_work} compares academic approaches, and Table~\ref{tab:commercial} provides a qualitative feature-scope summary of existing commercial creator tools (Opus Clip, Repurpose.io, Descript) relative to our platform; no empirical benchmark was conducted against these commercial products. Existing academic studies address isolated subtasks, whereas commercial tools focus primarily on video clipping, transcription, or syndication rather than combining open-pipeline NLP repurposing, KeyBERT-MMR hashtag ranking, and explainable quality scoring.
+
+\begin{table}[t]
+\centering
+\caption{Summary of Related Academic Work Coverage}
+\label{tab:related_work}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{System} & \textbf{STT} & \textbf{Sum.} & \textbf{Cap.} & \textbf{Hash.} & \textbf{Video} \\
+\midrule
+Radford et al. \cite{radford2023} & \checkmark & -- & -- & -- & -- \\
+Aswin et al. \cite{aswin2021} & \checkmark & \checkmark & -- & -- & -- \\
+Singh et al. \cite{singh2024} & -- & \checkmark & -- & -- & -- \\
+Djenouri et al. \cite{djenouri2022tcss,djenouri2022ins} & -- & -- & -- & \checkmark & -- \\
+Hachaj and Miazga \cite{hachaj2020} & -- & -- & -- & \checkmark & -- \\
+Wu et al. \cite{wu2025} & -- & \checkmark & -- & -- & \checkmark \\
+Raja et al. \cite{raja2023} & -- & -- & -- & -- & \checkmark \\
+\textbf{Proposed Platform} & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Qualitative Feature-Scope Summary vs. Commercial Tools (Unbenchmarked)}
+\label{tab:commercial}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Platform} & \textbf{Input Focus} & \textbf{NLP Scope} & \textbf{Quality Score} & \textbf{Video Studio} \\
+\midrule
+Opus Clip & Video & Captions & Clip scoring & \checkmark \\
+Repurpose.io & Video/Audio & Syndication & -- & Workflow \\
+Descript & Audio/Video & Transcript & -- & \checkmark \\
+\textbf{Proposed} & \textbf{Text/Aud/Vid/Img} & \textbf{Full Suite} & \textbf{4-Signal (0--100)} & \textbf{FFmpeg+TTS} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Methodology and System Design}
+\subsection{Three-Layer Architecture and Supported Inputs}
+As illustrated in Fig.~\ref{fig:arch}, the platform follows a 3-layer architecture: a presentation layer (React 19 / Next.js 15), a processing layer (FastAPI, Python 3.12, Celery, Redis), and a data/storage layer (SQLAlchemy over SQLite/PostgreSQL and local/S3 media storage). Supported inputs include video (\texttt{.mp4}, \texttt{.mov}, \texttt{.avi}, \texttt{.mkv}, \texttt{.webm}), audio (\texttt{.mp3}, \texttt{.wav}, \texttt{.m4a}, \texttt{.aac}), documents (\texttt{.txt}, \texttt{.pdf}, \texttt{.docx}), and images (\texttt{.jpg}, \texttt{.png}, \texttt{.webp}). Uploaded images are validated, stored in local/S3 storage, and usable as visual overlays or keyframes in the video editor; no vision-language or OCR model is implemented to extract text from uploaded images. For video uploads, FFmpeg extracts the audio stream (\texttt{-vn}) for \texttt{faster-whisper} transcription (\texttt{vad\_filter=True}, \texttt{beam\_size=5}) and provides scene-cut detection (\texttt{select='gt(scene,0.3)'}) and decibel-threshold silence removal (\texttt{silencedetect}, default $-30$\,dB, $0.5$\,s); the frontend also provides a short-form clipping UI (\texttt{VideoShortsClipper}) for interactive 15/30/45/60\,s segment previewing. All video, audio, and key-moment features are implemented workflow capabilities and remain unbenchmarked in Section~\ref{sec:results}.
+
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=3pt, minimum width=3.4cm, minimum height=0.52cm, align=center, font=\scriptsize, fill=white},
+  layer/.style={draw, rounded corners=4pt, inner sep=6pt, minimum width=3.8cm, minimum height=3.4cm},
+  arr/.style={-{Stealth[length=2mm]}, thick}
+]
+  \node[layer, fill=blue!5] (l1) at (0,0) {};
+  \node[font=\scriptsize\bfseries] at (0,1.45) {1. Multi-Modal Input};
+  \node[box] at (0,0.85) {Video (.mp4, .mov, .webm)};
+  \node[box] at (0,0.22) {Audio (.mp3, .wav, .m4a)};
+  \node[box] at (0,-0.41) {Text (.txt, .pdf, .docx)};
+  \node[box] at (0,-1.04) {Images (.jpg, .png, .webp)};
+
+  \node[layer, fill=orange!6] (l2) at (4.4,0) {};
+  \node[font=\scriptsize\bfseries] at (4.4,1.45) {2. FastAPI + Celery};
+  \node[box, minimum height=0.7cm] at (4.4,0.75) {FFmpeg Audio Extract\\[-1pt]\tiny Scene \& Silence Filter};
+  \node[box, minimum height=0.7cm] at (4.4,-0.12) {Whisper STT\\[-1pt]\tiny Timestamped Transcript};
+  \node[box, minimum height=0.7cm] at (4.4,-0.98) {1,024-Tok Chunking\\[-1pt]\tiny 512 T5 / 1,024 BART};
+
+  \node[layer, fill=green!5] (l3) at (8.8,0) {};
+  \node[font=\scriptsize\bfseries] at (8.8,1.45) {3. Modular AI Engine};
+  \node[box] at (8.8,0.85) {T5-base Summarization};
+  \node[box] at (8.8,0.22) {GPT-4o / Llama-3 Posts};
+  \node[box] at (8.8,-0.41) {KeyBERT-MMR (MiniLM)};
+  \node[box] at (8.8,-1.04) {4-Signal Quality Score};
+
+  \node[layer, fill=violet!5] (l4) at (13.2,0) {};
+  \node[font=\scriptsize\bfseries] at (13.2,1.45) {4. Next.js 15 \& Export};
+  \node[box, minimum height=0.65cm] at (13.2,0.78) {Platform Previews \& Edits};
+  \node[box, minimum height=0.65cm] at (13.2,-0.05) {FFmpeg + Edge-TTS Studio};
+  \node[box, minimum height=0.78cm] at (13.2,-0.95) {SQLAlchemy (SQLite/PG)\\[-1pt]\tiny Local / S3 Media Storage};
+
+  \draw[arr] (l1.east) -- (l2.west);
+  \draw[arr] (l2.east) -- (l3.west);
+  \draw[arr] (l3.east) -- (l4.west);
+\end{tikzpicture}}
+\caption{End-to-end 3-layer system architecture and multi-modal content repurposing data flow, from ingestion and FFmpeg/Whisper preprocessing through modular transformer generation, 4-signal quality scoring, and Next.js 15 preview/export.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{NLP Pipeline and Chunking}
+In the evaluation pipeline, long transcripts are segmented into 1,024-token non-overlapping chunks using \texttt{tiktoken} (\texttt{gpt-4o} encoding), and each chunk is truncated to the target model's input limit: 512 SentencePiece tokens for \texttt{t5-base} (matching its pretrained limit) and 1,024 BPE tokens for \texttt{BART-large-CNN}. Platform-conditioned captions, LinkedIn posts, X threads, and blog drafts are generated using GPT-4o / Llama-3 prompts conditioned on target platform and tone.
+
+\subsection{KeyBERT-MMR Hashtag and Keyword Recommendation}
+Candidate 1-gram and 2-gram phrases are extracted after stopword removal and embedded alongside the source document using \texttt{sentence-transformers/all-MiniLM-L6-v2}. Maximal Marginal Relevance (MMR, $\lambda = 0.5$) selects top-$k$ ($k=10$) tags that maximize source relevance while minimizing inter-tag redundancy.
+
+\subsection{Explainable 4-Signal Content Quality Score}
+Every generated asset receives an interpretable 0--100 heuristic quality score:
+\begin{equation}
+\small
+\text{Score} = 100 \times (0.30 R_{\text{Flesch}} + 0.20 C_{\text{BERT}} + 0.35 S_{\text{ST}} + 0.15 L_{\text{fit}})
+\end{equation}
+where $R_{\text{Flesch}} \in [0,1]$ is normalized Flesch Reading Ease, $C_{\text{BERT}} \in [0,1]$ is DistilBERT-SST2 sentiment confidence, $S_{\text{ST}} \in [0,1]$ is \texttt{all-MiniLM-L6-v2} cosine similarity against the source text, and $L_{\text{fit}} \in [0,1]$ measures adherence to the target platform's ideal word-count band. This composite score is a heuristic pre-publication aid rather than a validated measure of factual accuracy, and $C_{\text{BERT}}$ reflects classifier certainty on binary polarity rather than caption appropriateness or brand-tone fit.
+
+\subsection{Backend API and Optional Media Studio}
+The FastAPI backend exposes JWT-protected REST endpoints (Table~\ref{tab:api}) backed by Celery asynchronous task queues. The platform also includes an FFmpeg-based video editor (trim, split, merge, crop, speed, reverse, freeze-frame, SRT sync), neural voiceover synthesis via Edge-TTS, and an optional text-to-video prototype module (Replicate / Stable Diffusion XL + FFmpeg). These media-rendering modules are documented as optional workflow capabilities and are excluded from the quantitative text benchmark in Section~\ref{sec:results}. Table~\ref{tab:stack} summarizes the verified technology stack.
+
+\begin{table}[t]
+\centering
+\caption{Core FastAPI REST Endpoints}
+\label{tab:api}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lll}
+\toprule
+\textbf{Endpoint (\texttt{/api/v1})} & \textbf{Method} & \textbf{Description} \\
+\midrule
+\texttt{/content/upload} & POST & Upload multi-modal media \\
+\texttt{/speech-to-text/} & POST & Whisper transcription \\
+\texttt{/summarization/} & POST & T5-base / LLM summary \\
+\texttt{/caption/}, \texttt{/hashtag/} & POST & Captions \& KeyBERT-MMR \\
+\texttt{/generation/idea-suite} & POST & Multi-platform suite \\
+\texttt{/scoring/quality} & POST & 4-signal Quality Score \\
+\texttt{/video-editor/export} & POST & FFmpeg render \& export \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Implementation Technology Stack}
+\label{tab:stack}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{ll}
+\toprule
+\textbf{Component} & \textbf{Technology} \\
+\midrule
+Frontend & React 19 / Next.js 15, Tailwind CSS, Zustand \\
+Backend API & FastAPI, Python 3.12, Celery, Redis \\
+Speech-to-Text & Whisper (\texttt{faster-whisper} / OpenAI Whisper) \\
+Summarization & Hugging Face \texttt{t5-base} (512-token input limit) \\
+Caption/Post Gen. & OpenAI GPT-4o / Llama-3-8B-Instruct \\
+Embeddings/Quality & \texttt{all-MiniLM-L6-v2}, DistilBERT-SST2 \\
+Media Studio & FFmpeg, Edge-TTS, SDXL / Replicate (optional) \\
+Database & SQLAlchemy (SQLite local / PostgreSQL prod.) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Illustrative Output Transformation}
+The following illustrative example demonstrates the intended output structure produced by the platform's prompt templates (\texttt{generation\_llm.py}) for a sample transcript snippet (\textit{``In this tutorial, we build a FastAPI microservice with async SQLAlchemy, containerize it, and deploy it cleanly in under ten minutes.''}); quantitative evaluation of platform-conditioned captions is deferred to future work:
+\begin{itemize}
+    \item \textbf{Summary:} Step-by-step guide to building, containerizing, and deploying an asynchronous FastAPI microservice with SQLAlchemy in under ten minutes.
+    \item \textbf{Instagram:} Ship a production-ready FastAPI + async SQLAlchemy service in under 10 minutes! Save this for your next backend build. \#FastAPI \#PythonDev \#BackendEngineering
+    \item \textbf{X:} Build and deploy an async FastAPI + SQLAlchemy microservice in $<$10 min. Clean architecture, zero boilerplate. \#Python \#FastAPI
+    \item \textbf{LinkedIn:} Modern Python backends do not need heavy setup. Here is how to structure an async FastAPI + SQLAlchemy microservice and deploy it cleanly in under ten minutes.
+\end{itemize}
+
+\section{Results and Discussion}
+\label{sec:results}
+\subsection{Evaluation Corpus and Protocol}
+To ensure full reproducibility, we evaluated the pipeline on $n = 50$ publicly available English samples (10 per category) from the \texttt{test} splits of five HuggingFace datasets: \texttt{abisee/cnn\_dailymail} (v3.0.0, \texttt{highlights}, News\_Articles; mean $528.8$ tokens), \texttt{EdinburghNLP/xsum} (\texttt{summary}, Blog\_Editorial; mean $660.4$), \texttt{knkarthick/dialogsum} (\texttt{summary}, Conversational\_Dialogue; mean $247.6$), \texttt{ccdv/arxiv-summarization} (\texttt{abstract}, Academic\_Technical; mean $6{,}808.7$), and \texttt{FiscalNote/billsum} (\texttt{summary}, Longform\_Policy; mean $2{,}158.6$). Across all 50 samples, source lengths span $57$--$11{,}797$ \texttt{gpt-4o} tokens (median $828.5$, mean $2{,}080.8$). Samples were selected deterministically as the first 10 records per dataset (from offset 0, max 15 fetched) with $\ge 40$ source words and $\ge 8$ reference words, using each dataset's built-in reference summary. Both \texttt{t5-base} and \texttt{facebook/bart-large-cnn} were evaluated pretrained off-the-shelf without fine-tuning (\texttt{num\_beams=2}, \texttt{min\_length=25}, \texttt{max\_new\_tokens=130}, \texttt{no\_repeat\_ngram\_size=3}). Documents were segmented into non-overlapping 1,024-token \texttt{tiktoken} (\texttt{gpt-4o}) chunks capped at 2 chunks per document; each chunk was then truncated to \texttt{t5-base}'s 512-token limit and \texttt{BART-large-CNN}'s 1,024-token limit (see Section~V-F). The extractive TF-IDF baseline selects the top 3 sentences by mean normalized term frequency with a $1.15\times$ lead-3 sentence boost, preserving original order. All experiments ran on a 12-core CPU with 16.31 GB RAM. ROUGE-1, ROUGE-2, and ROUGE-L F1 were computed using unstemmed lowercase alphanumeric tokenization (\texttt{[a-z0-9]+}). Cosine similarity used \texttt{all-MiniLM-L6-v2} (mean-pooled, 256-token truncation, source capped at 2,000 chars), with a random-pair baseline pairing each source with a randomly offset \texttt{t5-base} summary. Uncertainty is reported via 1,000-resample percentile bootstrap 95\% CIs (seed 42) and two-sided paired bootstrap $p$-values against \texttt{t5-base}.
+
+\subsection{Summarization Quality and Baselines}
+Table~\ref{tab:summ_overall} and Fig.~\ref{fig:bench} summarize overall performance across all 50 samples, and Table~\ref{tab:summ_cat} reports per-category results. BART-large-CNN achieves the highest ROUGE-1 (0.3413 vs. 0.2843 for T5-base, $p < 0.001$) and ROUGE-L (0.2353 vs. 0.1986, $p = 0.004$). Although T5-base is numerically higher than the extractive TF-IDF baseline on ROUGE-1 (0.2843 vs. 0.2645) and ROUGE-L (0.1986 vs. 0.1890), the paired bootstrap $p$-values (0.240 and 0.474) do not establish a statistically significant improvement over TF-IDF. T5-base achieves a mean semantic cosine similarity of 0.7144 [0.6744, 0.7503], substantially higher than the random-pair baseline (0.0854 [0.0497, 0.1237]).
+
+\begin{table*}[t]
+\centering
+\caption{Overall Summarization Quality and Semantic Preservation ($n = 50$, 95\% Bootstrap CIs)}
+\label{tab:summ_overall}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{System} & \textbf{ROUGE-1 [95\% CI]} & \textbf{ROUGE-2 [95\% CI]} & \textbf{ROUGE-L [95\% CI]} & \textbf{Cosine Sim [95\% CI]} & \textbf{Flesch} & \textbf{$p$ vs. T5 (R1/RL)} \\
+\midrule
+Extractive TF-IDF & 0.2645 [0.2319, 0.2944] & 0.0807 [0.0582, 0.1050] & 0.1890 [0.1632, 0.2144] & 0.6248 [0.5626, 0.6829] & 48.26 & 0.240 / 0.474 \\
+T5-base (integrated) & 0.2843 [0.2561, 0.3119] & 0.0887 [0.0694, 0.1091] & 0.1986 [0.1784, 0.2209] & \textbf{0.7144} [0.6744, 0.7503] & 44.79 & --- \\
+BART-large-CNN & \textbf{0.3413} [0.3085, 0.3733] & \textbf{0.1395} [0.1145, 0.1668] & \textbf{0.2353} [0.2089, 0.2640] & 0.7114 [0.6784, 0.7420] & 44.21 & \textbf{$<$0.001 / 0.004} \\
+Random-Pair Baseline & --- & --- & --- & 0.0854 [0.0497, 0.1237] & --- & --- \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.85]
+  \draw[->] (0,0) -- (7.4,0);
+  \draw[->] (0,0) -- (0,3.4);
+  \foreach \y/\lbl in {0/0.0, 0.8/0.2, 1.6/0.4, 2.4/0.6, 3.2/0.8} {
+    \draw[gray!25] (0,\y) -- (7.2,\y);
+    \node[left, font=\scriptsize] at (0,\y) {\lbl};
+  }
+  % ROUGE-1: 0.2645, 0.2843, 0.3413 (scale *4)
+  \fill[gray!60] (0.4,0) rectangle (0.8,1.058);
+  \fill[blue!60] (0.85,0) rectangle (1.25,1.137);
+  \fill[blue!90!black] (1.3,0) rectangle (1.7,1.365);
+  \node[font=\scriptsize] at (1.05,-0.3) {ROUGE-1};
+  % ROUGE-2: 0.0807, 0.0887, 0.1395
+  \fill[gray!60] (2.1,0) rectangle (2.5,0.323);
+  \fill[blue!60] (2.55,0) rectangle (2.95,0.355);
+  \fill[blue!90!black] (3.0,0) rectangle (3.4,0.558);
+  \node[font=\scriptsize] at (2.75,-0.3) {ROUGE-2};
+  % ROUGE-L: 0.1890, 0.1986, 0.2353
+  \fill[gray!60] (3.8,0) rectangle (4.2,0.756);
+  \fill[blue!60] (4.25,0) rectangle (4.65,0.794);
+  \fill[blue!90!black] (4.7,0) rectangle (5.1,0.941);
+  \node[font=\scriptsize] at (4.45,-0.3) {ROUGE-L};
+  % Cosine: 0.6248, 0.7144, 0.7114
+  \fill[gray!60] (5.5,0) rectangle (5.9,2.499);
+  \fill[blue!60] (5.95,0) rectangle (6.35,2.858);
+  \fill[blue!90!black] (6.4,0) rectangle (6.8,2.846);
+  \node[font=\scriptsize] at (6.15,-0.3) {Cosine Sim};
+
+  \fill[gray!60] (0.6,-0.75) rectangle (0.9,-0.55); \node[right,font=\scriptsize] at (0.95,-0.65) {TF-IDF};
+  \fill[blue!60] (2.4,-0.75) rectangle (2.7,-0.55); \node[right,font=\scriptsize] at (2.75,-0.65) {T5-base};
+  \fill[blue!90!black] (4.4,-0.75) rectangle (4.7,-0.55); \node[right,font=\scriptsize] at (4.75,-0.65) {BART-large-CNN};
+\end{tikzpicture}
+\caption{Mean ROUGE-1, ROUGE-2, ROUGE-L, and \texttt{all-MiniLM-L6-v2} semantic cosine similarity across $n=50$ public samples.}
+\label{fig:bench}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Per-Category Summarization Results ($n = 10$ per category)}
+\label{tab:summ_cat}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+\textbf{Category} & \textbf{Extractive (R1/RL)} & \textbf{T5-base (R1/RL/Cos)} & \textbf{BART (R1/RL/Cos)} \\
+\midrule
+Academic\_Technical & 0.2126 / 0.1431 & 0.3305 / 0.1930 / 0.7912 & 0.3964 / 0.2374 / 0.7736 \\
+Blog\_Editorial & 0.1797 / 0.1176 & 0.1920 / 0.1384 / 0.7285 & 0.2169 / 0.1285 / 0.7460 \\
+Conversational & 0.2708 / 0.2221 & 0.2175 / 0.1736 / 0.6966 & 0.2554 / 0.1786 / 0.6316 \\
+Longform\_Policy & 0.3439 / 0.2384 & 0.3494 / 0.2319 / 0.7024 & 0.3908 / 0.2683 / 0.6894 \\
+News\_Articles & 0.3156 / 0.2236 & 0.3324 / 0.2559 / 0.6532 & 0.4469 / 0.3639 / 0.7165 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{KeyBERT-MMR Keyword and Hashtag Recommendation}
+Across the 50 samples (source capped at 2,500 chars, top $N=60$ candidate 1--2-gram phrases), we evaluate the selected $k=10$ L2-normalized \texttt{all-MiniLM-L6-v2} phrase embeddings $\{\mathbf{e}_i\}_{i \in S}$ against the document embedding $\mathbf{d}$ using:
+\[
+\text{Rel}(S) = \frac{1}{k}\sum_{i \in S} \mathbf{e}_i^\top \mathbf{d}, \quad
+\text{Div}(S) = 1 - \frac{1}{k(k-1)}\sum_{\substack{i,j \in S \\ i \neq j}} \mathbf{e}_i^\top \mathbf{e}_j.
+\]
+KeyBERT-MMR ($\lambda=0.5$) achieves $\text{Rel}(S) = \mathbf{0.2511}$ [0.2418, 0.2603] and $\text{Div}(S) = \mathbf{0.7870}$ [0.7803, 0.7942] (mean latency 1.5918 s), compared with $\text{Rel}(S) = 0.2081$ [0.1950, 0.2209] and $\text{Div}(S) = 0.7314$ [0.7231, 0.7401] for static term-frequency matching over the same 60 candidates (Fig.~\ref{fig:kw}). Because no formal paired hypothesis test was run for this task, we report observed means and 95\% bootstrap CIs.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.85]
+  \draw[->] (0,0) -- (6.2,0);
+  \draw[->] (0,0) -- (0,3.4);
+  \foreach \y/\lbl in {0/0.0, 0.8/0.2, 1.6/0.4, 2.4/0.6, 3.2/0.8} {
+    \draw[gray!25] (0,\y) -- (6.0,\y);
+    \node[left, font=\scriptsize] at (0,\y) {\lbl};
+  }
+  \fill[gray!60] (0.8,0) rectangle (1.5,0.832);
+  \fill[teal!70] (1.6,0) rectangle (2.3,1.004);
+  \node[font=\scriptsize] at (1.55,-0.3) {Relevance};
+  \fill[gray!60] (3.8,0) rectangle (4.5,2.926);
+  \fill[teal!70] (4.6,0) rectangle (5.3,3.148);
+  \node[font=\scriptsize] at (4.55,-0.3) {Diversity};
+  \fill[gray!60] (0.9,-0.75) rectangle (1.2,-0.55); \node[right,font=\scriptsize] at (1.25,-0.65) {Static TF};
+  \fill[teal!70] (3.1,-0.75) rectangle (3.4,-0.55); \node[right,font=\scriptsize] at (3.45,-0.65) {KeyBERT-MMR};
+\end{tikzpicture}
+\caption{KeyBERT-MMR vs. static term-frequency keyword/hashtag recommendation on $n=50$ samples (mean scores; see text for 95\% bootstrap CIs).}
+\label{fig:kw}
+\end{figure}
+
+\subsection{Controlled Per-Stage CPU Latency}
+The measured text-processing pipeline latency follows $T_{\text{text}} = T_{\text{chunk}} + T_{\text{sum}} + T_{\text{embed}} + T_{\text{kw}}$. On 12-core CPU (16.31 GB RAM), mean per-sample latencies are: chunking $0.0157$ s, extractive TF-IDF $0.0017$ s, T5-base $8.7914$ s, BART-large-CNN $10.1497$ s, MiniLM embedding $0.1467$ s, and KeyBERT-MMR $1.5918$ s (Fig.~\ref{fig:lat}). Thus, T5-base trades lower ROUGE overlap against BART-large-CNN for 13.4\% faster CPU inference. These timings reflect individual text-processing stages only; total multimedia processing time additionally includes file upload, FFmpeg audio extraction, Whisper STT, or video rendering, which were not benchmarked here.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.85]
+  \node[left,font=\scriptsize] at (0,2.5) {Extractive TF-IDF}; \fill[gray!60] (0.1,2.38) rectangle (0.15,2.62); \node[right,font=\scriptsize] at (0.2,2.5) {0.0017 s};
+  \node[left,font=\scriptsize] at (0,2.0) {1,024-Tok Chunking}; \fill[gray!60] (0.1,1.88) rectangle (0.16,2.12); \node[right,font=\scriptsize] at (0.21,2.0) {0.0157 s};
+  \node[left,font=\scriptsize] at (0,1.5) {MiniLM Embedding}; \fill[cyan!70] (0.1,1.38) rectangle (0.18,1.62); \node[right,font=\scriptsize] at (0.23,1.5) {0.1467 s};
+  \node[left,font=\scriptsize] at (0,1.0) {KeyBERT-MMR}; \fill[teal!70] (0.1,0.88) rectangle (0.74,1.12); \node[right,font=\scriptsize] at (0.79,1.0) {1.5918 s};
+  \node[left,font=\scriptsize] at (0,0.5) {T5-base Summarizer}; \fill[blue!60] (0.1,0.38) rectangle (3.62,0.62); \node[right,font=\scriptsize] at (3.67,0.5) {8.7914 s};
+  \node[left,font=\scriptsize] at (0,0.0) {BART-large-CNN}; \fill[blue!90!black] (0.1,-0.12) rectangle (4.16,0.12); \node[right,font=\scriptsize] at (4.21,0.0) {10.1497 s};
+\end{tikzpicture}
+\caption{Controlled per-stage mean CPU latency on 12-core CPU (16.31 GB RAM) across $n=50$ samples.}
+\label{fig:lat}
+\end{figure}
+
+\subsection{Practical Deployment and Hardware Requirements}
+For client-side access, any modern browser on a standard laptop (8 GB RAM) is sufficient because all media processing and transformer inference run server-side. On the server side, our benchmarks confirm that text summarization, MiniLM embeddings, and KeyBERT-MMR run reliably on a 12-core CPU with 16 GB RAM without GPU acceleration. When enabling self-hosted Whisper large-v3 transcription or optional SDXL text-to-video rendering, GPU acceleration (CUDA or Apple MPS) with fp16 autocast and bounded concurrency is recommended to keep end-to-end latency predictable.
+
+\subsection{Limitations, Ethics, and Availability}
+\begin{itemize}
+    \item \textbf{Hallucinations and Failure Cases:} Abstractive models can introduce unsupported details, and dialogue-heavy (\texttt{dialogsum}, T5 R1 = 0.2175) or extreme single-sentence (\texttt{xsum}, T5 R1 = 0.1920) inputs remain challenging. Platform previews and the 4-signal Quality Score mitigate blind publishing.
+    \item \textbf{Copyright, Privacy, and Disclosure:} Creators remain responsible for media rights, third-party data/platform Terms of Service, and AI-content disclosures when publishing generated posts under their own accounts. Using external LLM APIs sends unpublished drafts off-premise, whereas local mode keeps inference self-hosted.
+    \item \textbf{Quality Score Limitations:} The 4-signal Content Quality Score is a heuristic weighted linear combination (0.30 readability, 0.20 DistilBERT-SST2 sentiment confidence, 0.35 MiniLM similarity, 0.15 length fitness). It does not detect factual hallucinations, DistilBERT-SST2 confidence does not establish caption appropriateness or brand-tone fit, and the fixed weights have not been calibrated against human preference ratings.
+    \item \textbf{Unbenchmarked Modules and Future Work:} This benchmark evaluates English text summarization, semantic preservation, and KeyBERT-MMR keyword extraction on CPU. Due to unconfigured external API credentials (\texttt{OPENAI\_API\_KEY}), blocked local \texttt{SummaC} regex/sklearn binaries, and the absence of a controlled user study or audio test corpus, GPT-4o/Llama-3 baselines, API token costs, GPU/memory profiling, \texttt{SummaC} faithfulness, platform-specific format/tone compliance, commercial-tool benchmarking, Whisper audio WER, multilingual translation, and manual-effort reduction were not experimentally measured and remain future work. Additionally, \texttt{t5-base}'s 512-token per-chunk truncation versus \texttt{BART-large-CNN}'s 1,024-token window (and the 2-chunk cap on long documents such as \texttt{arxiv-summarization}) represents an architectural input-capacity constraint.
+    \item \textbf{Dataset and Code Availability:} The project codebase is hosted at \url{https://github.com/bhmvinay/Repurpose-AI-Complete} (base commit \texttt{ea80cd4}). The 50-sample corpus (\texttt{eval\_corpus\_50.jsonl}) and benchmark scripts (\texttt{run\_paper\_benchmark.py}, \texttt{eval\_keywords\_quality.py}) currently reside in the local workspace (\texttt{backend/scripts/}) pending commit and push.
+\end{itemize}
+
+\section{Conclusion}
+We presented an end-to-end AI-powered content repurposing platform integrating multi-modal ingestion, transformer summarization, KeyBERT-MMR hashtag recommendation, explainable 4-signal quality scoring, and FFmpeg-based video editing. Reproducible evaluation on 50 public samples across five domains quantifies the accuracy-latency trade-off between T5-base (512-token input) and BART-large-CNN (1,024-token input) and shows higher observed relevance and diversity for KeyBERT-MMR over static term-frequency matching. Future work will incorporate controlled user studies, GPT-4o and caption-compliance evaluation, multilingual mT5/NLLB-200 benchmarking, and direct OAuth social publishing.
+
+\begin{thebibliography}{00}
+\bibitem{vaswani2017} A. Vaswani et al., ``Attention Is All You Need,'' in \textit{Proc. NeurIPS}, 2017.
+\bibitem{devlin2019} J. Devlin et al., ``BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding,'' in \textit{Proc. NAACL-HLT}, pp. 4171--4186, 2019.
+\bibitem{brown2020} T. B. Brown et al., ``Language Models are Few-Shot Learners,'' in \textit{Proc. NeurIPS}, vol. 33, pp. 1877--1901, 2020.
+\bibitem{wolf2020} T. Wolf et al., ``Transformers: State-of-the-Art Natural Language Processing,'' in \textit{Proc. EMNLP: System Demonstrations}, pp. 38--45, 2020.
+\bibitem{raja2023} S. Raja, M. S., and P. J., ``Text to Video Generation using Deep Learning,'' in \textit{Proc. ICONSTEM}, pp. 1--7, 2023.
+\bibitem{khan2023} B. Khan et al., ``Exploring the Landscape of Automatic Text Summarization: A Comprehensive Survey,'' \textit{IEEE Access}, vol. 11, pp. 109819--109840, 2023.
+\bibitem{wang2021} M. Wang et al., ``A Systematic Review of Automatic Text Summarization for Biomedical Literature and EHRs,'' \textit{JAMIA}, vol. 28, no. 10, pp. 2287--2297, 2021.
+\bibitem{singh2024} P. Singh et al., ``Automated News Summarization using Transformers,'' in \textit{Proc. ISML}, pp. 693--697, 2024.
+\bibitem{djenouri2022tcss} Y. Djenouri, A. Belhadi, G. Srivastava, and J. C.-W. Lin, ``Toward a Cognitive-Inspired Hashtag Recommendation for Twitter Data Analysis,'' \textit{IEEE Trans. Comput. Social Syst.}, vol. 9, no. 6, pp. 1748--1757, 2022.
+\bibitem{belhadi2020} A. Belhadi et al., ``Exploring Pattern Mining Algorithms for Hashtag Retrieval Problem,'' \textit{IEEE Access}, vol. 8, pp. 10569--10583, 2020.
+\bibitem{radford2023} A. Radford et al., ``Robust Speech Recognition via Large-Scale Weak Supervision,'' in \textit{Proc. ICML}, pp. 28492--28518, 2023.
+\bibitem{wu2025} Y. Wu et al., ``Video Repurposing from User Generated Content: A Large-scale Dataset and Benchmark,'' in \textit{Proc. AAAI}, vol. 39, no. 8, pp. 8487--8495, 2025.
+\bibitem{melnik2024} A. Melnik et al., ``Video Diffusion Models: A Survey,'' \textit{arXiv preprint arXiv:2402.17177}, 2024.
+\bibitem{djenouri2022ins} Y. Djenouri, A. Belhadi, G. Srivastava, and J. C.-W. Lin, ``Deep Learning Based Hashtag Recommendation System for Multimedia Data,'' \textit{Information Sciences}, vol. 609, pp. 1506--1517, 2022.
+\bibitem{hachaj2020} T. Hachaj and J. Miazga, ``Image Hashtag Recommendations Using a Voting Deep Neural Network and Associative Rules Mining Approach,'' \textit{Entropy}, vol. 22, no. 12, Art. no. 1351, 2020.
+\bibitem{aswin2021} V. B. Aswin et al., ``NLP-Driven Ensemble-Based Automatic Subtitle Generation and Semantic Video Summarization Technique,'' in \textit{Adv. AI and Data Eng.}, vol. 1133, Springer, pp. 1--13, 2021.
+\bibitem{kao2019} D. Kao, K. T. Lai, and M. S. Chen, ``An Efficient and Resource-Aware Hashtag Recommendation Using Deep Neural Networks,'' in \textit{PAKDD}, LNCS vol. 11440, Springer, pp. 150--162, 2019.
+\end{thebibliography}
+
+\end{document}

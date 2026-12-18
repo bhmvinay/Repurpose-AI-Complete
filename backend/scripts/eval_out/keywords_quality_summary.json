@@ -1,0 +1,28 @@
+{
+  "n_evaluated": 50,
+  "keybert_mmr": {
+    "semantic_relevance": [
+      0.2511,
+      0.2418,
+      0.2603
+    ],
+    "intra_list_diversity": [
+      0.787,
+      0.7803,
+      0.7942
+    ]
+  },
+  "static_tf_baseline": {
+    "semantic_relevance": [
+      0.2081,
+      0.195,
+      0.2209
+    ],
+    "intra_list_diversity": [
+      0.7314,
+      0.7231,
+      0.7401
+    ]
+  },
+  "mean_latency_sec": 2.0529
+}

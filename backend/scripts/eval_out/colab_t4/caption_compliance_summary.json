@@ -1,0 +1,93 @@
+{
+  "model_id": "Qwen/Qwen2.5-7B-Instruct",
+  "n_samples": 20,
+  "platforms": {
+    "instagram": {
+      "conditioned": {
+        "n": 20,
+        "overall_ok_pct": 100.0,
+        "wilson_ci95": [
+          83.89,
+          100.0
+        ],
+        "char_limit_ok_pct": 100.0,
+        "hashtag_cap_ok_pct": 100.0,
+        "mean_chars": 168.2,
+        "mean_hashtags": 2.0,
+        "nli_mean_entailment": 0.115
+      },
+      "plain": {
+        "n": 20,
+        "overall_ok_pct": 100.0,
+        "wilson_ci95": [
+          83.89,
+          100.0
+        ],
+        "char_limit_ok_pct": 100.0,
+        "hashtag_cap_ok_pct": 100.0,
+        "mean_chars": 216.8,
+        "mean_hashtags": 0.0,
+        "nli_mean_entailment": 0.3581
+      },
+      "mcnemar_overall_p": 1.0
+    },
+    "x": {
+      "conditioned": {
+        "n": 20,
+        "overall_ok_pct": 100.0,
+        "wilson_ci95": [
+          83.89,
+          100.0
+        ],
+        "char_limit_ok_pct": 100.0,
+        "hashtag_cap_ok_pct": 100.0,
+        "mean_chars": 127.7,
+        "mean_hashtags": 0.3,
+        "nli_mean_entailment": 0.096
+      },
+      "plain": {
+        "n": 20,
+        "overall_ok_pct": 70.0,
+        "wilson_ci95": [
+          48.1,
+          85.45
+        ],
+        "char_limit_ok_pct": 70.0,
+        "hashtag_cap_ok_pct": 100.0,
+        "mean_chars": 216.8,
+        "mean_hashtags": 0.0,
+        "nli_mean_entailment": 0.3581
+      },
+      "mcnemar_overall_p": 0.03125
+    },
+    "linkedin": {
+      "conditioned": {
+        "n": 20,
+        "overall_ok_pct": 100.0,
+        "wilson_ci95": [
+          83.89,
+          100.0
+        ],
+        "char_limit_ok_pct": 100.0,
+        "hashtag_cap_ok_pct": 100.0,
+        "mean_chars": 173.9,
+        "mean_hashtags": 1.75,
+        "nli_mean_entailment": 0.0892
+      },
+      "plain": {
+        "n": 20,
+        "overall_ok_pct": 100.0,
+        "wilson_ci95": [
+          83.89,
+          100.0
+        ],
+        "char_limit_ok_pct": 100.0,
+        "hashtag_cap_ok_pct": 100.0,
+        "mean_chars": 216.8,
+        "mean_hashtags": 0.0,
+        "nli_mean_entailment": 0.3581
+      },
+      "mcnemar_overall_p": 1.0
+    }
+  }
+}

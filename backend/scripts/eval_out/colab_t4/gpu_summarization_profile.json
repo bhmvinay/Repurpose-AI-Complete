@@ -1,0 +1,102 @@
+{
+  "t5-base": {
+    "fp32": {
+      "mean_s": 2.2848,
+      "median_s": 1.6558,
+      "p95_s": 4.918,
+      "speedup_vs_cpu": 3.37,
+      "peak_vram_mb": 1053.9,
+      "concurrency_threads": {
+        "C=1": {
+          "throughput_req_s": 0.721,
+          "total_s": 16.644,
+          "peak_vram_mb": 1062.8
+        },
+        "C=2": {
+          "throughput_req_s": 0.5949,
+          "total_s": 20.173,
+          "peak_vram_mb": 1196.5
+        },
+        "C=4": {
+          "throughput_req_s": 0.5289,
+          "total_s": 22.688,
+          "peak_vram_mb": 1414.0
+        }
+      }
+    },
+    "fp16": {
+      "mean_s": 2.5577,
+      "median_s": 1.8602,
+      "p95_s": 5.4064,
+      "speedup_vs_cpu": 3.01,
+      "peak_vram_mb": 697.1,
+      "concurrency_threads": {
+        "C=1": {
+          "throughput_req_s": 0.6436,
+          "total_s": 18.645,
+          "peak_vram_mb": 697.1
+        },
+        "C=2": {
+          "throughput_req_s": 0.5407,
+          "total_s": 22.194,
+          "peak_vram_mb": 782.5
+        },
+        "C=4": {
+          "throughput_req_s": 0.4787,
+          "total_s": 25.067,
+          "peak_vram_mb": 864.2
+        }
+      }
+    }
+  },
+  "facebook/bart-large-cnn": {
+    "fp32": {
+      "mean_s": 1.3457,
+      "median_s": 0.9957,
+      "p95_s": 2.8804,
+      "speedup_vs_cpu": 6.66,
+      "peak_vram_mb": 1884.7,
+      "concurrency_threads": {
+        "C=1": {
+          "throughput_req_s": 1.1069,
+          "total_s": 10.841,
+          "peak_vram_mb": 1855.5
+        },
+        "C=2": {
+          "throughput_req_s": 1.013,
+          "total_s": 11.846,
+          "peak_vram_mb": 2077.9
+        },
+        "C=4": {
+          "throughput_req_s": 0.8836,
+          "total_s": 13.58,
+          "peak_vram_mb": 2518.3
+        }
+      }
+    },
+    "fp16": {
+      "mean_s": 1.2499,
+      "median_s": 0.7573,
+      "p95_s": 2.7903,
+      "speedup_vs_cpu": 7.17,
+      "peak_vram_mb": 953.0,
+      "concurrency_threads": {
+        "C=1": {
+          "throughput_req_s": 1.1777,
+          "total_s": 10.189,
+          "peak_vram_mb": 948.5
+        },
+        "C=2": {
+          "throughput_req_s": 1.0745,
+          "total_s": 11.168,
+          "peak_vram_mb": 1062.0
+        },
+        "C=4": {
+          "throughput_req_s": 0.9137,
+          "total_s": 13.133,
+          "peak_vram_mb": 1281.8
+        }
+      }
+    }
+  }
+}

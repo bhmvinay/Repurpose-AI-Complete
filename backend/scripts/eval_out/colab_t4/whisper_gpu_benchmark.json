@@ -1,0 +1,12 @@
+{
+  "model": "faster-whisper/large-v3",
+  "device": "cuda",
+  "compute_type": "float16",
+  "dataset": "openslr/librispeech_asr (clean, test, sample 40, seed=42) \u2014 clean read English speech, NOT creator audio",
+  "n": 40,
+  "load_seconds": 10.047,
+  "corpus_wer": 0.0204,
+  "real_time_factor": 0.114,
+  "total_audio_s": 341.88,
+  "total_proc_s": 39.05
+}

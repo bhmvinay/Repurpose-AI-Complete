@@ -1,0 +1,19 @@
+{
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "torch": "2.14.1+cu130",
+  "transformers": "4.45.2",
+  "cuda_available": true,
+  "cuda_version": "13.0",
+  "gpu_name": "Tesla T4",
+  "vram_gb": 14.56,
+  "cpu_cores": 2,
+  "ram_gib": 12.67,
+  "pkg_faster_whisper": "1.2.1",
+  "pkg_jiwer": "installed",
+  "pkg_datasets": "5.0.1",
+  "pkg_bitsandbytes": "0.51.0",
+  "pkg_accelerate": "1.16.0",
+  "pkg_tiktoken": "0.14.0",
+  "nvidia_smi": "Tesla T4, 15360 MiB, 580.82.07"
+}

@@ -1,0 +1,21 @@
+{
+  "model": "faster-whisper/large-v3",
+  "device": "cpu",
+  "compute_type": "int8",
+  "vad_filter": true,
+  "beam_size": 5,
+  "language": "en",
+  "dataset": "openslr/librispeech_asr (clean, test, HF Datasets Server API offset 0..299 -> sample 40, seed=42)",
+  "audio_domain_note": "Clean read English speech (LibriSpeech test-clean), NOT noisy creator audio; evaluated on CPU int8 (no CUDA GPU available).",
+  "n_utterances": 40,
+  "total_audio_seconds": 341.88,
+  "total_inference_seconds": 668.793,
+  "model_load_seconds": 10.649,
+  "corpus_wer_normalized": 0.0143,
+  "mean_utterance_wer": 0.0116,
+  "real_time_factor": 1.956,
+  "peak_process_rss_mb": 1641.21,
+  "python_version": "3.12.10",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "raw_csv_sha256": "6CFB70202BFA569310B93ECF3D6CAD4BFDCEC22DAC1E681CD8317C6CC7C6624B"
+}

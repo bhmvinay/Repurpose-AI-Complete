@@ -1,0 +1,53 @@
+{
+  "benchmark_type": "synthetic_ffmpeg_preprocessing_microbenchmark",
+  "disclaimer": "Measured on a synthetic 30s 1280x720 30fps FFmpeg testsrc+sine clip (no real creator test_videos/ available). Reflects FFmpeg signal-preprocessing runtime only, NOT semantic highlight detection or real creator video rendering.",
+  "input_spec": {
+    "duration_seconds": 30.0,
+    "resolution": "1280x720",
+    "fps": 30,
+    "size_mb": 1.655
+  },
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_physical_cores": 6,
+    "cpu_logical_cores": 12,
+    "ram_gib": 15.19,
+    "python_version": "3.12.10",
+    "ffmpeg_binary": "ffmpeg-win-x86_64-v9.0.2.exe"
+  },
+  "stages": {
+    "audio_extract_16k_mono": {
+      "runs_seconds": [
+        0.0771,
+        0.0722,
+        0.0954
+      ],
+      "mean_seconds": 0.0816,
+      "min_seconds": 0.0722,
+      "max_seconds": 0.0954,
+      "rtf_mean": 0.0027
+    },
+    "silencedetect_m30dB_0p5s": {
+      "runs_seconds": [
+        0.2782,
+        0.2418,
+        0.228
+      ],
+      "mean_seconds": 0.2493,
+      "min_seconds": 0.228,
+      "max_seconds": 0.2782,
+      "rtf_mean": 0.0083
+    },
+    "scene_cut_gt_0p3": {
+      "runs_seconds": [
+        0.2853,
+        0.2466,
+        0.2452
+      ],
+      "mean_seconds": 0.259,
+      "min_seconds": 0.2452,
+      "max_seconds": 0.2853,
+      "rtf_mean": 0.0086
+    }
+  }
+}

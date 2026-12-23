@@ -21,6 +21,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent.parent
 CORPUS_PATH = SCRIPT_DIR / "eval_corpus_50.jsonl"
 BENCH_CSV = SCRIPT_DIR / "eval_out" / "paper_benchmark_raw.csv"
+QWEN_JSONL = SCRIPT_DIR / "eval_out" / "colab_t4" / "local_llm_benchmark_raw.jsonl"
 KW_JSON = REPO_ROOT / "PHASE11_CATEGORY_METRICS.json"
 SUMMARIES_JSONL = SCRIPT_DIR / "eval_out" / "factuality_audit" / "factuality_outputs_50.jsonl"
 OUT_DIR = REPO_ROOT / "results" / "revision"
@@ -87,7 +88,7 @@ def main() -> None:
         sid_to_cid[item["sample_id"]] = t_to_cid[t]
         corpus_map[item["sample_id"]] = item
 
-    # Load canonical benchmark CSV
+    # Load canonical benchmark CSV + Qwen2.5-7B-Instruct T4 JSONL
     by_sys: dict[str, dict[str, dict[str, float]]] = {}
     with BENCH_CSV.open("r", encoding="utf-8", newline="") as f:
         for r in csv.DictReader(f):
@@ -96,6 +97,16 @@ def main() -> None:
                 "rouge2": float(r["rouge2"]),
                 "rougeL": float(r["rougeL"]),
                 "cosine_sim": float(r["cosine_sim"]),
+            }
+    if QWEN_JSONL.exists():
+        for line in QWEN_JSONL.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            qr = json.loads(line)
+            by_sys.setdefault("qwen25_7b", {})[qr["sample_id"]] = {
+                "rouge1": float(qr["rouge1"]),
+                "rouge2": float(qr["rouge2"]),
+                "rougeL": float(qr["rougeL"]),
             }
     sids = sorted(sid_to_cid.keys())
     cids = [sid_to_cid[s] for s in sids]
@@ -106,6 +117,12 @@ def main() -> None:
             m: cluster_paired_boot([by_sys[sa][s][m] for s in sids], [by_sys[sb][s][m] for s in sids], cids)
             for m in ("rouge1", "rouge2", "rougeL", "cosine_sim")
         }
+    if "qwen25_7b" in by_sys:
+        for sa, sb in (("qwen25_7b", "t5_base"), ("qwen25_7b", "bart_large_cnn"), ("qwen25_7b", "extractive_tfidf")):
+            summ_pairs[f"{sa}_minus_{sb}"] = {
+                m: cluster_paired_boot([by_sys[sa][s][m] for s in sids], [by_sys[sb][s][m] for s in sids], cids)
+                for m in ("rouge1", "rouge2", "rougeL")
+            }
 
     # Load KeyBERT-MMR per-sample metrics
     kw_data = json.loads(KW_JSON.read_text(encoding="utf-8"))

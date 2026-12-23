@@ -114,6 +114,93 @@
         "bootstrap_p": 0.0084,
         "wilcoxon_cluster_mean_p": 0.0164981
       }
+    },
+    "qwen25_7b_minus_t5_base": {
+      "rouge1": {
+        "n_records": 50,
+        "n_clusters": 44,
+        "mean_diff": 0.0348,
+        "ci95_low": 0.0036,
+        "ci95_high": 0.0646,
+        "bootstrap_p": 0.0268,
+        "wilcoxon_cluster_mean_p": 0.0919113
+      },
+      "rouge2": {
+        "n_records": 50,
+        "n_clusters": 44,
+        "mean_diff": 0.0157,
+        "ci95_low": -0.0042,
+        "ci95_high": 0.0352,
+        "bootstrap_p": 0.1204,
+        "wilcoxon_cluster_mean_p": 0.163301
+      },
+      "rougeL": {
+        "n_records": 50,
+        "n_clusters": 44,
+        "mean_diff": 0.0081,
+        "ci95_low": -0.0153,
+        "ci95_high": 0.0294,
+        "bootstrap_p": 0.4956,
+        "wilcoxon_cluster_mean_p": 0.582827
+      }
+    },
+    "qwen25_7b_minus_bart_large_cnn": {
+      "rouge1": {
+        "n_records": 50,
+        "n_clusters": 44,
+        "mean_diff": -0.0221,
+        "ci95_low": -0.0538,
+        "ci95_high": 0.0084,
+        "bootstrap_p": 0.1508,
+        "wilcoxon_cluster_mean_p": 0.0100734
+      },
+      "rouge2": {
+        "n_records": 50,
+        "n_clusters": 44,
+        "mean_diff": -0.035,
+        "ci95_low": -0.056,
+        "ci95_high": -0.0168,
+        "bootstrap_p": 0.0002,
+        "wilcoxon_cluster_mean_p": 0.0031457
+      },
+      "rougeL": {
+        "n_records": 50,
+        "n_clusters": 44,
+        "mean_diff": -0.0287,
+        "ci95_low": -0.0549,
+        "ci95_high": -0.0066,
+        "bootstrap_p": 0.01,
+        "wilcoxon_cluster_mean_p": 0.00377814
+      }
+    },
+    "qwen25_7b_minus_extractive_tfidf": {
+      "rouge1": {
+        "n_records": 50,
+        "n_clusters": 44,
+        "mean_diff": 0.0547,
+        "ci95_low": 0.023,
+        "ci95_high": 0.0856,
+        "bootstrap_p": 0.0002,
+        "wilcoxon_cluster_mean_p": 0.00229719
+      },
+      "rouge2": {
+        "n_records": 50,
+        "n_clusters": 44,
+        "mean_diff": 0.0238,
+        "ci95_low": 0.0019,
+        "ci95_high": 0.0457,
+        "bootstrap_p": 0.0314,
+        "wilcoxon_cluster_mean_p": 0.00681126
+      },
+      "rougeL": {
+        "n_records": 50,
+        "n_clusters": 44,
+        "mean_diff": 0.0177,
+        "ci95_low": -0.0075,
+        "ci95_high": 0.0413,
+        "bootstrap_p": 0.1556,
+        "wilcoxon_cluster_mean_p": 0.050491
+      }
     }
   },
   "keybert_mmr_overall_paired": {

@@ -1,5 +1,13 @@
 \documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
+\usepackage{ifxetex}
+\ifxetex
+  \usepackage{fontspec}
+  \setmainfont{Times New Roman}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage{mathptmx}
+\fi
 \usepackage{cite}
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{graphicx}
@@ -10,11 +18,6 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
-\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
-\setlength{\floatsep}{5pt plus 2pt minus 2pt}
-\setlength{\dbltextfloatsep}{7pt plus 2pt minus 2pt}
-\setlength{\dblfloatsep}{5pt plus 2pt minus 2pt}
-\setlength{\intextsep}{6pt plus 2pt minus 2pt}
 
 \begin{document}
 
@@ -37,9 +40,9 @@ Digital creators distribute a single piece of media across multiple platforms wi
 
 The contribution of this work is end-to-end systems integration and reproducible evaluation---not a new machine learning algorithm. Consolidating workflows into one platform does not itself demonstrate measured time savings or audience engagement, which require future controlled user studies. Specifically, this paper contributes:
 \begin{enumerate}
-    \item \textbf{Unified Architecture:} A FastAPI and Next.js~15 platform integrating text, audio, video, and image ingestion with Whisper STT, \texttt{t5-base} summarization, platform-conditioned generation, KeyBERT-MMR hashtags, deterministic platform validators, and FFmpeg editing.
-    \item \textbf{Heuristic Quality Scoring:} An explainable 0--100 Content Quality Score combining Flesch readability, DistilBERT-SST2 sentiment confidence, \texttt{all-MiniLM-L6-v2} similarity, and length fitness---empirically audited against ROUGE and NLI.
-    \item \textbf{Reproducible Multi-Dataset Benchmark:} A 50-sample (44 unique document) evaluation across five public datasets comparing TF-IDF, \texttt{t5-base} (canonical and production settings), and \texttt{BART-large-CNN} with bootstrap CIs, CPU latency, KeyBERT-MMR metrics, and retrieval-conditioned NLI factuality.
+    \item \textbf{Unified Architecture:} A FastAPI and Next.js~15 workflow integrating multimodal ingestion, Whisper STT, summarization, platform-conditioned generation, KeyBERT-MMR hashtags, deterministic validators, and FFmpeg editing.
+    \item \textbf{Heuristic Quality Scoring:} An explainable 0--100 Content Quality Score audited against ROUGE and NLI.
+    \item \textbf{Reproducible Benchmark:} A 50-sample (44 unique document) evaluation across five datasets with cluster-bootstrap CIs, latency, KeyBERT-MMR, and NLI factuality.
 \end{enumerate}
 
 \section{Related Work}
@@ -90,7 +93,7 @@ AutoClip (OSS) & Video & Clip pipeline & -- & Local \\
 
 \section{Proposed System and Methodology}
 \subsection{Three-Layer Architecture and Supported Inputs}
-Fig.~\ref{fig:arch} shows the 3-layer architecture as a four-stage processing flow separating multimodal ingestion from backend/AI processing and presentation/storage. Supported uploads span video (\texttt{.mp4}, \texttt{.mov}, \texttt{.avi}, \texttt{.mkv}, \texttt{.webm}), audio (\texttt{.mp3}, \texttt{.wav}, \texttt{.m4a}, \texttt{.aac}), documents (\texttt{.txt}, \texttt{.pdf}, \texttt{.docx}), and images (\texttt{.jpg}, \texttt{.png}, \texttt{.webp}). Uploaded images are stored locally for use as overlays/keyframes; no OCR or vision-language model is implemented. Storage uses the local filesystem (\texttt{UPLOAD\_DIR}); an S3 adapter interface (\texttt{S3StorageBackend}) exists as an unimplemented stub. FastAPI exposes 29 JWT-protected REST router modules under \texttt{/api/v1} (including \texttt{/content/upload}, \texttt{/speech-to-text/}, \texttt{/summarization/}, \texttt{/caption/}, \texttt{/hashtag/}, \texttt{/generation/idea-suite}, \texttt{/scoring/quality}, and \texttt{/video-editor/export}), backed by Celery/Redis task definitions and SQLAlchemy (SQLite local default; PostgreSQL config unprovisioned locally). Table~\ref{tab:stack} summarizes the verified stack and Table~\ref{tab:api} lists core endpoints.
+Fig.~\ref{fig:arch} shows the 3-layer architecture as a four-stage processing flow separating multimodal ingestion from backend/AI processing and presentation/storage. Supported uploads span video (\texttt{.mp4}, \texttt{.mov}, \texttt{.avi}, \texttt{.mkv}, \texttt{.webm}), audio (\texttt{.mp3}, \texttt{.wav}, \texttt{.m4a}, \texttt{.aac}), documents (\texttt{.txt}, \texttt{.pdf}, \texttt{.docx}), and images (\texttt{.jpg}, \texttt{.png}, \texttt{.webp}). Uploaded images are stored locally for use as overlays/keyframes; no OCR or vision-language model is implemented. Storage uses the local filesystem (\texttt{UPLOAD\_DIR}); an S3 adapter interface (\texttt{S3StorageBackend}) exists as an unimplemented stub. FastAPI exposes 29 JWT-protected REST router modules under \texttt{/api/v1} (core routes in Table~\ref{tab:api}), backed by Celery/Redis task definitions and SQLAlchemy (SQLite local default; PostgreSQL unprovisioned locally). Table~\ref{tab:stack} summarizes the verified stack.
 
 \textbf{End-to-End Upload Trace:} A JWT-authenticated upload hits \texttt{POST /api/v1/content/upload}, where \texttt{ContentService.upload} saves the file under \texttt{UPLOAD\_DIR} and stores a SQLAlchemy content record returning a \texttt{content\_id}. Subsequent requests dispatch generation jobs through \texttt{GenerationService}: \texttt{POST /api/v1/speech-to-text/\{content\_id\}} invokes FFmpeg audio extraction and \texttt{faster-whisper} transcription; \texttt{POST /api/v1/summarization/\{content\_id\}} runs single-pass \texttt{t5-base} summarization; \texttt{/caption/} and \texttt{/hashtag/} invoke \texttt{generation\_llm.caption()} (followed by \texttt{sanitize\_platform\_content}) and KeyBERT-MMR or \texttt{generation\_llm.hashtags()} (capped by \texttt{validate\_hashtag\_request\_count}); \texttt{/scoring/quality} computes the heuristic 0--100 score; and \texttt{/video-editor/export} renders final media through FFmpeg.
 
@@ -116,37 +119,37 @@ Fig.~\ref{fig:arch} shows the 3-layer architecture as a four-stage processing fl
 
 \begin{figure*}[t]
 \centering
-\resizebox{0.82\textwidth}{!}{%
+\resizebox{0.96\textwidth}{!}{%
 \begin{tikzpicture}[
-  box/.style={draw, rounded corners=2.5pt, minimum width=3.35cm, minimum height=0.46cm, align=center, font=\scriptsize, fill=white},
-  layer/.style={draw, rounded corners=4pt, inner sep=5pt, minimum width=3.7cm, minimum height=2.75cm},
-  arr/.style={-{Stealth[length=2mm]}, thick}
+  box/.style={draw, rounded corners=2.5pt, minimum width=3.15cm, minimum height=0.52cm, align=center, font=\scriptsize, fill=white, inner xsep=3pt, inner ysep=2pt},
+  layer/.style={draw, rounded corners=4pt, minimum width=3.65cm, minimum height=3.15cm, inner sep=0pt},
+  arr/.style={-{Stealth[length=2.2mm]}, thick}
 ]
   \node[layer, fill=blue!5] (l1) at (0,0) {};
-  \node[font=\scriptsize\bfseries] at (0,1.12) {1. Multi-Modal Input};
-  \node[box] at (0,0.62) {Video (.mp4, .mov, .webm)};
-  \node[box] at (0,0.10) {Audio (.mp3, .wav, .m4a)};
-  \node[box] at (0,-0.42) {Text (.txt, .pdf, .docx)};
-  \node[box] at (0,-0.94) {Images (.jpg, .png, .webp)};
+  \node[font=\scriptsize\bfseries] at (0,1.28) {1. Multi-Modal Input};
+  \node[box] at (0,0.68) {Video (.mp4, .mov, .webm)};
+  \node[box] at (0,0.08) {Audio (.mp3, .wav, .m4a)};
+  \node[box] at (0,-0.52) {Text (.txt, .pdf, .docx)};
+  \node[box] at (0,-1.12) {Images (.jpg, .png, .webp)};
 
-  \node[layer, fill=orange!6] (l2) at (4.3,0) {};
-  \node[font=\scriptsize\bfseries] at (4.3,1.12) {2. FastAPI + Celery};
-  \node[box, minimum height=0.58cm] at (4.3,0.52) {FFmpeg Audio Extract\\[-1pt]\tiny Scene \& Silence Filter};
-  \node[box, minimum height=0.58cm] at (4.3,-0.16) {Whisper STT\\[-1pt]\tiny Timestamped Transcript};
-  \node[box, minimum height=0.58cm] at (4.3,-0.84) {Chunking / Truncation\\[-1pt]\tiny Prod: 1,024 T5 $\mid$ Eval: 512 T5, 1,024 BART};
+  \node[layer, fill=orange!6] (l2) at (4.35,0) {};
+  \node[font=\scriptsize\bfseries] at (4.35,1.28) {2. FastAPI + Celery};
+  \node[box, minimum height=0.66cm] at (4.35,0.60) {FFmpeg Audio Extract\\[-1pt]\tiny Scene \& Silence Filter};
+  \node[box, minimum height=0.66cm] at (4.35,-0.20) {Whisper STT\\[-1pt]\tiny Timestamped Transcript};
+  \node[box, minimum height=0.66cm] at (4.35,-1.00) {Chunking / Truncation\\[-1pt]\tiny Prod: 1,024 T5\\[-1pt]\tiny Eval: 512 T5, 1,024 BART};
 
-  \node[layer, fill=green!5] (l3) at (8.6,0) {};
-  \node[font=\scriptsize\bfseries] at (8.6,1.12) {3. Modular AI Engine};
-  \node[box] at (8.6,0.62) {T5-base Summarization};
-  \node[box] at (8.6,0.10) {LLM Posts (mock/local/live)};
-  \node[box] at (8.6,-0.42) {KeyBERT-MMR (MiniLM)};
-  \node[box] at (8.6,-0.94) {4-Signal Quality Score};
+  \node[layer, fill=green!5] (l3) at (8.7,0) {};
+  \node[font=\scriptsize\bfseries] at (8.7,1.28) {3. Modular AI Engine};
+  \node[box] at (8.7,0.68) {T5-base Summarization};
+  \node[box] at (8.7,0.08) {LLM Posts (mock/local/live)};
+  \node[box] at (8.7,-0.52) {KeyBERT-MMR (MiniLM)};
+  \node[box] at (8.7,-1.12) {4-Signal Quality Score};
 
-  \node[layer, fill=violet!5] (l4) at (12.9,0) {};
-  \node[font=\scriptsize\bfseries] at (12.9,1.12) {4. Next.js 15 \& Export};
-  \node[box, minimum height=0.56cm] at (12.9,0.55) {Platform Previews \& Edits};
-  \node[box, minimum height=0.56cm] at (12.9,-0.12) {FFmpeg + Edge-TTS Studio};
-  \node[box, minimum height=0.62cm] at (12.9,-0.82) {SQLAlchemy (SQLite/PG)\\[-1pt]\tiny Local Storage (S3 stub)};
+  \node[layer, fill=violet!5] (l4) at (13.05,0) {};
+  \node[font=\scriptsize\bfseries] at (13.05,1.28) {4. Next.js 15 \& Export};
+  \node[box, minimum height=0.64cm] at (13.05,0.62) {Platform Previews \& Edits};
+  \node[box, minimum height=0.64cm] at (13.05,-0.16) {FFmpeg + Edge-TTS Studio};
+  \node[box, minimum height=0.68cm] at (13.05,-0.98) {SQLAlchemy (SQLite/PG)\\[-1pt]\tiny Local Storage (S3 stub)};
 
   \draw[arr] (l1.east) -- (l2.west);
   \draw[arr] (l2.east) -- (l3.west);
@@ -214,7 +217,7 @@ We evaluate only English text components on $n=50$ test-split records (first 10 
 Pretrained \texttt{t5-base} and \texttt{facebook/bart-large-cnn} ran off-the-shelf without fine-tuning (\texttt{num\_beams=2}, \texttt{min\_length=25}, \texttt{max\_new\_tokens=130}, \texttt{no\_repeat\_ngram\_size=3}) on up to two 1,024-token \texttt{tiktoken} chunks, truncated per chunk to 512 tokens (\texttt{t5-base}) and 1,024 tokens (\texttt{BART-large-CNN}). Extractive TF-IDF selects top-3 sentences by mean normalized term frequency with a $1.15\times$ lead-3 boost. ROUGE-1/2/L F1 uses unstemmed \texttt{[a-z0-9]+} tokenization. Cosine similarity uses \texttt{all-MiniLM-L6-v2} (256-token cap, source capped at 2,000 chars) versus a random-pair baseline. Uncertainty uses 1,000-resample percentile bootstrap 95\% CIs (seed~42) for standalone canonical summarization metrics (\texttt{t5-base}, TF-IDF, \texttt{BART-large-CNN}), a single unified 10,000-resample 44-cluster paired bootstrap script (\texttt{eval\_revision\_clustered\_stats.py}, seed~42) for all paired ROUGE, cosine, and KeyBERT-MMR $p$-values and CIs reported in the abstract, Sections~IV-B/IV-D, and Table~\ref{tab:summ_overall}, and exact McNemar tests for paired binary caption compliance. CPU runs (Windows~11, 6 physical / 12 logical AMD64 cores, 15.19~GiB RAM, no CUDA) executed the canonical benchmark, KeyBERT-MMR, production-config \texttt{t5-base}, NLI factuality, Quality Score correlations, Whisper \texttt{int8}, synthetic FFmpeg, and 3-language creator-media runs. Google Colab Tesla T4 GPU runs (14.56\,GiB VRAM, CUDA 13.0, PyTorch 2.14.1) executed \texttt{t5-base}/\texttt{BART-large-CNN} \texttt{fp32}/\texttt{fp16} profiling and concurrency, Whisper \texttt{fp16}, and 4-bit \texttt{Qwen2.5-7B-Instruct} summarization and caption compliance. No human caption rating rubric or external trend-oriented hashtag index is claimed here.
 
 \subsection{Summarization Quality, Baselines, and Sensitivity}
-Tables~\ref{tab:summ_overall} and~\ref{tab:summ_cat} summarize canonical results. \texttt{BART-large-CNN} leads ROUGE-1 (0.3413 vs.\ 0.2843, $p=0.0001$) and ROUGE-L (0.2353 vs.\ 0.1986, $p=0.0056$). On the 17 samples truncated by neither model (\texttt{t5-base} truncates 33/50 vs.\ 23/50 for BART), BART retains significant gains on ROUGE-1 ($\Delta=+0.0568$, $p=0.0074$) and ROUGE-2 ($\Delta=+0.0629$, $p<0.001$). \texttt{t5-base} is numerically above TF-IDF on ROUGE-1/L (0.2843 vs.\ 0.2645; 0.1986 vs.\ 0.1890), but 44-cluster paired bootstrap differences are non-significant (R1 $\Delta=+0.0198$ [$-0.0122$, $+0.0546$], $p=0.229$; RL $\Delta=+0.0096$ [$-0.0168$, $+0.0382$], $p=0.489$; cluster-mean Wilcoxon $p=0.0750/0.0895$). Under the same 44-cluster bootstrap, BART exceeds \texttt{t5-base} on R1 ($\Delta=+0.0569$ [$+0.0275$, $+0.0881$], $p=0.0001$), R2 ($\Delta=+0.0507$ [$+0.0260$, $+0.0782$], $p=0.0001$), and RL ($\Delta=+0.0368$ [$+0.0104$, $+0.0654$], $p=0.0056$). Cosine similarity reaches 0.7144 for \texttt{t5-base} vs.\ 0.0854 for random pairs; BART vs.\ \texttt{t5-base} cosine is non-significant ($\Delta=-0.0030$, $p=0.872$). Cosine similarity captures topical relatedness only, not factual accuracy.
+Tables~\ref{tab:summ_overall} and~\ref{tab:summ_cat} summarize canonical results. \texttt{BART-large-CNN} leads ROUGE-1 (0.3413 vs.\ 0.2843, $p=0.0001$) and ROUGE-L (0.2353 vs.\ 0.1986, $p=0.0056$). On the 17 samples truncated by neither model (\texttt{t5-base} truncates 33/50 vs.\ 23/50 for BART), BART retains significant gains on ROUGE-1 ($\Delta=+0.0568$, unclustered 10,000-resample paired bootstrap $p=0.0074$; Wilcoxon $p=0.0267$) and ROUGE-2 ($\Delta=+0.0629$, $p<0.001$; Wilcoxon $p=0.0012$). \texttt{t5-base} is numerically above TF-IDF on ROUGE-1/L (0.2843 vs.\ 0.2645; 0.1986 vs.\ 0.1890), but 44-cluster paired bootstrap differences are non-significant (R1 $\Delta=+0.0198$ [$-0.0122$, $+0.0546$], $p=0.229$; RL $\Delta=+0.0096$ [$-0.0168$, $+0.0382$], $p=0.489$; cluster-mean Wilcoxon $p=0.0750/0.0895$). Under the same 44-cluster bootstrap, BART exceeds \texttt{t5-base} on R1 ($\Delta=+0.0569$ [$+0.0275$, $+0.0881$], $p=0.0001$), R2 ($\Delta=+0.0507$ [$+0.0260$, $+0.0782$], $p=0.0001$), and RL ($\Delta=+0.0368$ [$+0.0104$, $+0.0654$], $p=0.0056$). Cosine similarity reaches 0.7144 for \texttt{t5-base} vs.\ 0.0854 for random pairs; BART vs.\ \texttt{t5-base} cosine is non-significant ($\Delta=-0.0030$, $p=0.872$). Cosine similarity captures topical relatedness only, not factual accuracy.
 
 \begin{table*}[t]
 \centering
@@ -275,11 +278,11 @@ News\_Articles (10) & 0.2431 $\pm$ 0.0184 & 0.2199 $\pm$ 0.0529 & $+0.0232$ (0.0
 \end{tabular}}
 \end{table}
 
-Canonical mean per-sample CPU latencies (\texttt{bdaa12f}, Fig.~\ref{fig:lat}) are: TF-IDF $0.0017$\,s, chunking $0.0170$\,s, MiniLM $0.1307$\,s, KeyBERT-MMR $2.0529$\,s, \texttt{t5-base} $7.7040$\,s, and \texttt{BART-large-CNN} $8.9677$\,s (T5 is 14.1\% faster on CPU). On a Google Colab Tesla T4 GPU (14.56\,GiB VRAM, driver 580.82.07, CUDA 13.0, PyTorch 2.14.1), \texttt{t5-base} achieves mean 2.285\,s in \texttt{fp32} (median 1.656\,s, p95 4.918\,s, 3.37$\times$ vs.\ CPU, 1,053.9\,MB VRAM) and 2.558\,s in \texttt{fp16} (3.01$\times$, 697.1\,MB VRAM), while \texttt{BART-large-CNN} achieves 1.346\,s in \texttt{fp32} (6.66$\times$, 1,884.7\,MB) and 1.250\,s in \texttt{fp16} (median 0.757\,s, p95 2.790\,s, 7.17$\times$, 953.0\,MB VRAM). Under threaded GPU concurrency ($C=1/2/4$), \texttt{BART fp16} yields 1.178/1.075/0.914 req/s (peak 1,281.8\,MB). Separately, \texttt{faster-whisper} \texttt{large-v3} on 40 clean read English LibriSpeech \texttt{test-clean} clips (\texttt{seed=42}) achieved CPU \texttt{int8} WER 1.43\%, RTF 1.956 (668.8\,s / 341.9\,s, 1,641.2\,MB RSS) and T4 GPU \texttt{fp16} WER 2.04\%, RTF 0.114 (39.05\,s, 10.05\,s load; 17.1$\times$ faster than CPU). On a synthetic 30\,s 720p MP4 (3 runs each, not real creator footage), FFmpeg averaged 0.0816\,s audio extract, 0.2493\,s \texttt{silencedetect}, and 0.2590\,s \texttt{gt(scene,0.3)}. To probe real creator media without redistributing third-party content, we also timed three 60\,s (01:00--02:00) public YouTube 720p segments locally: Kannada (\texttt{NoGyCV2SLBg}, 59.94\,fps), English (\texttt{hUYP14z7zOQ}, 29.97\,fps), and Hindi (\texttt{NoHBRjFbMGc}, 23.98\,fps). Across 3 runs, FFmpeg audio extraction took 0.0876--0.1158\,s, \texttt{silencedetect} took 0.8766--1.7289\,s (detecting 0 silences on all three due to continuous background music), and \texttt{gt(scene,0.3)} took 0.9012--1.7924\,s (10/32/36 cuts). With auto language detection, CPU \texttt{int8} \texttt{faster-whisper} \texttt{large-v3} (10.72\,s load, 1,599.8\,MB RSS) identified all three languages (\texttt{kn} 0.984, \texttt{en} 0.999, \texttt{hi} 0.994), but non-English clips were 6.5$\times$--8.4$\times$ slower (\texttt{en} 53.70\,s / RTF 0.895 vs.\ \texttt{hi} 351.00\,s / RTF 5.850 and \texttt{kn} 450.89\,s / RTF 7.515, with a short trailing repetition loop in Kannada). Against deduplicated creator-uploaded English subtitles (not a double-checked gold transcript), \texttt{en} scored WER 27.63\% (15 sub, 24 del, 3 ins), driven mainly by expressive spellings, overlapping shouts, and the boundary cut. Real video rendering and production-scale capacity remain unmeasured.
+Canonical mean per-sample CPU latencies (\texttt{bdaa12f}) appear in Fig.~\ref{fig:lat}; \texttt{t5-base} is 14.1\% faster than \texttt{BART-large-CNN} on CPU. On a Google Colab Tesla T4 GPU (14.56\,GiB VRAM, driver 580.82.07, CUDA 13.0, PyTorch 2.14.1), \texttt{t5-base} achieves mean 2.285\,s in \texttt{fp32} (median 1.656\,s, p95 4.918\,s, 3.37$\times$ vs.\ CPU, 1,053.9\,MB VRAM) and 2.558\,s in \texttt{fp16} (3.01$\times$, 697.1\,MB VRAM), while \texttt{BART-large-CNN} achieves 1.346\,s in \texttt{fp32} (6.66$\times$, 1,884.7\,MB) and 1.250\,s in \texttt{fp16} (median 0.757\,s, p95 2.790\,s, 7.17$\times$, 953.0\,MB VRAM). Under threaded GPU concurrency ($C=1/2/4$), \texttt{BART fp16} yields 1.178/1.075/0.914 req/s (peak 1,281.8\,MB). Separately, \texttt{faster-whisper} \texttt{large-v3} on 40 clean read English LibriSpeech \texttt{test-clean} clips (\texttt{seed=42}) achieved CPU \texttt{int8} WER 1.43\%, RTF 1.956 (668.8\,s / 341.9\,s, 1,641.2\,MB RSS) and T4 GPU \texttt{fp16} WER 2.04\%, RTF 0.114 (39.05\,s, 10.05\,s load; 17.1$\times$ faster than CPU). On a synthetic 30\,s 720p MP4 (3 runs each, not real creator footage), FFmpeg averaged 0.0816\,s audio extract, 0.2493\,s \texttt{silencedetect}, and 0.2590\,s \texttt{gt(scene,0.3)}. To probe real creator media without redistributing third-party content, we also timed three 60\,s (01:00--02:00) public YouTube 720p segments locally: Kannada (\texttt{NoGyCV2SLBg}, 59.94\,fps), English (\texttt{hUYP14z7zOQ}, 29.97\,fps), and Hindi (\texttt{NoHBRjFbMGc}, 23.98\,fps). Across 3 runs, FFmpeg audio extraction took 0.0876--0.1158\,s, \texttt{silencedetect} took 0.8766--1.7289\,s (detecting 0 silences on all three due to continuous background music), and \texttt{gt(scene,0.3)} took 0.9012--1.7924\,s (10/32/36 cuts). With auto language detection, CPU \texttt{int8} \texttt{faster-whisper} \texttt{large-v3} (10.72\,s load, 1,599.8\,MB RSS) identified all three languages (\texttt{kn} 0.984, \texttt{en} 0.999, \texttt{hi} 0.994), but non-English clips were 6.5$\times$--8.4$\times$ slower (\texttt{en} 53.70\,s / RTF 0.895 vs.\ \texttt{hi} 351.00\,s / RTF 5.850 and \texttt{kn} 450.89\,s / RTF 7.515, with a short trailing repetition loop in Kannada). Against deduplicated creator-uploaded English subtitles (not a double-checked gold transcript), \texttt{en} scored WER 27.63\% (15 sub, 24 del, 3 ins), driven mainly by expressive spellings, overlapping shouts, and the boundary cut. Real video rendering and production-scale capacity remain unmeasured.
 
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[scale=0.76]
+\begin{tikzpicture}[scale=0.82]
   \foreach \x/\lbl in {0/$10^{-3}$, 1/$10^{-2}$, 2/$10^{-1}$, 3/$10^{0}$, 4/$10^{1}$} {
     \draw[gray!25] (\x,-0.32) -- (\x,2.78);
     \node[below,font=\tiny] at (\x,-0.32) {\lbl};
@@ -327,10 +330,9 @@ BART-large-CNN & 156/212 (73.6\%) & 45 (21.2\%) & 11 (5.2\%) & 0.6981 [0.6283, 0
 \label{sec:limitations}
 \textbf{Limitations \& Ethics:} Abstractive models hallucinate (mean content-word grounding: 0.9600 T5 vs.\ 0.9329 BART) and truncate long inputs. Previews and Eq.~\eqref{eq:quality} aid editing but cannot prevent hallucinations. For hashtag evaluation, \texttt{all-MiniLM-L6-v2} both selects (MMR) and scores (Rel/Div) the candidates, so Rel/Div are not independent human judgments. No PII-redaction or copyright-clearance filter is implemented; creators remain responsible for media rights, platform ToS, and AI disclosure. External LLM APIs transmit drafts off-premise, whereas local mode keeps inference self-hosted. Unbenchmarked in this study are commercial/OSS tool comparisons, gold-transcript noisy creator-audio WER (the English creator clip uses uploaded subtitles only; Kannada/Hindi have no reference transcripts), real FFmpeg video rendering, multilingual translation (default \texttt{google-t5/t5-base} is English-centric; \texttt{mT5}/\texttt{NLLB-200} unimplemented), \texttt{SummaC}, and proprietary paid-API LLM baselines (no paid OpenAI API was used; all LLM results use self-hosted 4-bit \texttt{Qwen2.5-7B-Instruct}). Human factuality evaluation and controlled creator effort-reduction user studies were \emph{not performed} and remain future work (blinded annotation and live-app user-study protocols are archived in the repository). \textbf{Dataset Licenses \& Availability:} Official Hugging Face dataset cards verify Apache-2.0 (\texttt{cnn\_dailymail}), CC-BY-NC-SA-4.0 (\texttt{dialogsum}), and CC0-1.0 (\texttt{billsum}); \texttt{EdinburghNLP/xsum} metadata lists \texttt{unknown}, and \texttt{ccdv/arxiv-summarization} carries no explicit license tag. Code, evaluation scripts, and aggregate results are published at \url{https://github.com/bhmvinay/Repurpose-AI-Complete} (commits \texttt{bdaa12f} and \texttt{4047037}). Raw \texttt{eval\_corpus\_50.jsonl}, third-party raw outputs, and downloaded creator clips are excluded; the corpus can be reconstructed via \texttt{fetch\_eval\_corpus.py}.
 
-\textbf{Conclusion:} We presented an integrated content repurposing platform uniting multimodal ingestion, transformer summarization, KeyBERT-MMR hashtags, heuristic quality scoring, deterministic validators, and FFmpeg editing. Reproducible evaluation quantifies canonical and production-config \texttt{t5-base} vs.\ \texttt{BART-large-CNN} and 4-bit \texttt{Qwen2.5-7B-Instruct} trade-offs, live caption compliance, Whisper \texttt{large-v3} latency/WER, per-category KeyBERT-MMR gains, NLI factuality risks, and the null correlation of the 4-signal Quality Score. Future work includes human factuality and creator user studies, gold-transcript noisy creator-audio and real-video rendering benchmarks, multilingual \texttt{mT5}/\texttt{NLLB-200} evaluation, full S3 storage, and OAuth publishing.
+\textbf{Conclusion:} We presented an integrated repurposing platform combining multimodal ingestion, summarization, KeyBERT-MMR hashtags, quality scoring, deterministic validators, and FFmpeg editing, and reported reproducible CPU/T4 benchmarks, caption compliance, NLI factuality, and Quality Score findings. Future work includes human factuality and creator user studies, gold-transcript noisy creator-audio and real-video rendering benchmarks, multilingual \texttt{mT5}/\texttt{NLLB-200} evaluation, full S3 storage, and OAuth publishing.
 
 \begin{thebibliography}{00}
-\setlength{\itemsep}{-1pt}
 \bibitem{vaswani2017} A. Vaswani \textit{et al.}, ``Attention Is All You Need,'' in \textit{Proc. NeurIPS}, vol. 30, pp. 5998--6008, 2017.
 \bibitem{devlin2019} J. Devlin \textit{et al.}, ``BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding,'' in \textit{Proc. NAACL-HLT}, pp. 4171--4186, 2019.
 \bibitem{brown2020} T. B. Brown \textit{et al.}, ``Language Models are Few-Shot Learners,'' in \textit{Proc. NeurIPS}, vol. 33, pp. 1877--1901, 2020.

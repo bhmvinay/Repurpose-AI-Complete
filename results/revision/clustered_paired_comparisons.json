@@ -203,6 +203,35 @@
       }
     }
   },
+  "neither_truncated_bart_minus_t5": {
+    "rouge1": {
+      "n_records": 17,
+      "n_clusters": 11,
+      "mean_diff": 0.0568,
+      "ci95_low": 0.0123,
+      "ci95_high": 0.1129,
+      "bootstrap_p": 0.0058,
+      "wilcoxon_cluster_mean_p": 0.0244141
+    },
+    "rouge2": {
+      "n_records": 17,
+      "n_clusters": 11,
+      "mean_diff": 0.0629,
+      "ci95_low": 0.03,
+      "ci95_high": 0.1117,
+      "bootstrap_p": 0.0001,
+      "wilcoxon_cluster_mean_p": 0.0078125
+    },
+    "rougeL": {
+      "n_records": 17,
+      "n_clusters": 11,
+      "mean_diff": 0.0354,
+      "ci95_low": -0.0038,
+      "ci95_high": 0.0917,
+      "bootstrap_p": 0.0838,
+      "wilcoxon_cluster_mean_p": 0.320312
+    }
+  },
   "keybert_mmr_overall_paired": {
     "relevance_mmr_minus_tf": {
       "n_records": 50,

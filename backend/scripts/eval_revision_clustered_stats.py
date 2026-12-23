@@ -124,6 +124,20 @@ def main() -> None:
                 for m in ("rouge1", "rouge2", "rougeL")
             }
 
+    # Neither-truncated subset (n=17 records across unique source-document clusters)
+    trunc_map: dict[tuple[str, str], bool] = {}
+    for line in SUMMARIES_JSONL.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        rec = json.loads(line)
+        trunc_map[(rec["system"], rec["sample_id"])] = bool(rec["input_truncated"])
+    nt_sids = [s for s in sids if not trunc_map.get(("t5_base", s), True) and not trunc_map.get(("bart_large_cnn", s), True)]
+    nt_cids = [sid_to_cid[s] for s in nt_sids]
+    neither_truncated = {
+        m: cluster_paired_boot([by_sys["bart_large_cnn"][s][m] for s in nt_sids], [by_sys["t5_base"][s][m] for s in nt_sids], nt_cids)
+        for m in ("rouge1", "rouge2", "rougeL")
+    }
+
     # Load KeyBERT-MMR per-sample metrics
     kw_data = json.loads(KW_JSON.read_text(encoding="utf-8"))
     kw_rows = kw_data["per_sample"]
@@ -165,6 +179,7 @@ def main() -> None:
     out_stats = {
         "method": "44-source-document clustered paired bootstrap (10,000 resamples, seed=42) + cluster-mean Wilcoxon (n=44)",
         "summarization_paired_comparisons": summ_pairs,
+        "neither_truncated_bart_minus_t5": neither_truncated,
         "keybert_mmr_overall_paired": kw_overall,
         "keybert_per_category_csv": str(kw_cat_csv.name),
     }

@@ -1,0 +1,214 @@
+{
+  "benchmark_type": "real_creator_media_preprocessing_and_whisper_cpu",
+  "disclaimer": "Evaluated on three 60-second segments (01:00-02:00) from public YouTube creator videos kept strictly local (never redistributed). FFmpeg timings reflect signal-preprocessing runtime only. Whisper ran on CPU int8 (no CUDA GPU). WER is computed ONLY for mrbeast_en against creator-uploaded English subtitles (NOT a double-checked human verbatim gold transcript); Kannada (drbro_kn) and Hindi (aayush_hi) report timing and language detection only.",
+  "whisper_model": "faster-whisper/large-v3",
+  "device": "cpu",
+  "compute_type": "int8",
+  "vad_filter": true,
+  "beam_size": 5,
+  "model_load_seconds": 10.717,
+  "peak_process_rss_mb": 1599.82,
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_physical_cores": 6,
+    "cpu_logical_cores": 12,
+    "ram_gib": 15.19,
+    "python_version": "3.12.10",
+    "ffmpeg_binary": "ffmpeg"
+  },
+  "clips": [
+    {
+      "label": "drbro_kn",
+      "video_id": "NoGyCV2SLBg",
+      "creator": "Dr Bro",
+      "expected_language": "kn",
+      "segment_window": "01:00-02:00",
+      "media": {
+        "duration_seconds": 60.03,
+        "resolution": "1280x720",
+        "fps": 59.94,
+        "size_mb": 30.772
+      },
+      "ffmpeg_stages": {
+        "audio_extract_16k_mono": {
+          "runs_seconds": [
+            0.1538,
+            0.0972,
+            0.0963
+          ],
+          "mean_seconds": 0.1158,
+          "min_seconds": 0.0963,
+          "max_seconds": 0.1538,
+          "rtf_mean": 0.0019
+        },
+        "silencedetect_m30dB_0p5s": {
+          "runs_seconds": [
+            1.7728,
+            1.7218,
+            1.6922
+          ],
+          "mean_seconds": 1.7289,
+          "min_seconds": 1.6922,
+          "max_seconds": 1.7728,
+          "rtf_mean": 0.0288
+        },
+        "scene_cut_gt_0p3": {
+          "runs_seconds": [
+            1.826,
+            1.7904,
+            1.7608
+          ],
+          "mean_seconds": 1.7924,
+          "min_seconds": 1.7608,
+          "max_seconds": 1.826,
+          "rtf_mean": 0.0299
+        }
+      },
+      "detected_silence_events": 0,
+      "detected_scene_cuts": 10,
+      "whisper_cpu_int8": {
+        "audio_seconds": 60.0,
+        "inference_seconds": 450.886,
+        "rtf": 7.515,
+        "detected_language": "kn",
+        "detected_language_probability": 0.9839,
+        "segment_count": 5,
+        "word_count": 54,
+        "reference_type": "none",
+        "wer_normalized": null,
+        "qualitative_note": "Correctly detected Kannada (0.9839); transcript showed a short trailing repetition loop (phrase repeated 3x) and minor phonetic spelling errors; no human reference available for WER."
+      }
+    },
+    {
+      "label": "mrbeast_en",
+      "video_id": "hUYP14z7zOQ",
+      "creator": "MrBeast",
+      "expected_language": "en",
+      "segment_window": "01:00-02:00",
+      "media": {
+        "duration_seconds": 60.06,
+        "resolution": "1280x720",
+        "fps": 29.97,
+        "size_mb": 24.787
+      },
+      "ffmpeg_stages": {
+        "audio_extract_16k_mono": {
+          "runs_seconds": [
+            0.1017,
+            0.0836,
+            0.0774
+          ],
+          "mean_seconds": 0.0876,
+          "min_seconds": 0.0774,
+          "max_seconds": 0.1017,
+          "rtf_mean": 0.0015
+        },
+        "silencedetect_m30dB_0p5s": {
+          "runs_seconds": [
+            0.862,
+            0.8798,
+            0.8881
+          ],
+          "mean_seconds": 0.8766,
+          "min_seconds": 0.862,
+          "max_seconds": 0.8881,
+          "rtf_mean": 0.0146
+        },
+        "scene_cut_gt_0p3": {
+          "runs_seconds": [
+            0.8787,
+            0.8825,
+            0.9423
+          ],
+          "mean_seconds": 0.9012,
+          "min_seconds": 0.8787,
+          "max_seconds": 0.9423,
+          "rtf_mean": 0.015
+        }
+      },
+      "detected_silence_events": 0,
+      "detected_scene_cuts": 32,
+      "whisper_cpu_int8": {
+        "audio_seconds": 60.0,
+        "inference_seconds": 53.698,
+        "rtf": 0.895,
+        "detected_language": "en",
+        "detected_language_probability": 0.9988,
+        "segment_count": 23,
+        "word_count": 131,
+        "reference_type": "creator_uploaded_subtitles",
+        "wer_normalized": 0.2763,
+        "reference_word_count": 152,
+        "hypothesis_word_count_norm": 131,
+        "wer_breakdown": {
+          "substitutions": 15,
+          "deletions": 24,
+          "insertions": 3,
+          "vtt_note": "Consecutive duplicate cues and zero-width spaces stripped before WER scoring; includes expressive exclamations/overlapping speech in creator subtitles."
+        }
+      }
+    },
+    {
+      "label": "aayush_hi",
+      "video_id": "NoHBRjFbMGc",
+      "creator": "Aayush Sapra",
+      "expected_language": "hi",
+      "segment_window": "01:00-02:00",
+      "media": {
+        "duration_seconds": 60.02,
+        "resolution": "1270x720",
+        "fps": 23.98,
+        "size_mb": 27.026
+      },
+      "ffmpeg_stages": {
+        "audio_extract_16k_mono": {
+          "runs_seconds": [
+            0.1125,
+            0.0857,
+            0.0862
+          ],
+          "mean_seconds": 0.0948,
+          "min_seconds": 0.0857,
+          "max_seconds": 0.1125,
+          "rtf_mean": 0.0016
+        },
+        "silencedetect_m30dB_0p5s": {
+          "runs_seconds": [
+            0.9246,
+            0.9624,
+            0.9264
+          ],
+          "mean_seconds": 0.9378,
+          "min_seconds": 0.9246,
+          "max_seconds": 0.9624,
+          "rtf_mean": 0.0156
+        },
+        "scene_cut_gt_0p3": {
+          "runs_seconds": [
+            0.9615,
+            0.9594,
+            0.9548
+          ],
+          "mean_seconds": 0.9586,
+          "min_seconds": 0.9548,
+          "max_seconds": 0.9615,
+          "rtf_mean": 0.016
+        }
+      },
+      "detected_silence_events": 0,
+      "detected_scene_cuts": 36,
+      "whisper_cpu_int8": {
+        "audio_seconds": 60.0,
+        "inference_seconds": 350.995,
+        "rtf": 5.85,
+        "detected_language": "hi",
+        "detected_language_probability": 0.9939,
+        "segment_count": 10,
+        "word_count": 222,
+        "reference_type": "none",
+        "wer_normalized": null,
+        "qualitative_note": "Correctly detected Hindi (0.9939); produced Devanagari transcription including English code-switched phrases; no human reference available for WER."
+      }
+    }
+  ]
+}

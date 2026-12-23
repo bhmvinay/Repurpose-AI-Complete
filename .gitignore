@@ -28,9 +28,9 @@ coverage/
 *.log
 
 # Uploads, exports, caches, and generated media
-project_combined/backend/uploads/
-project_combined/backend/results/
-project_combined/data/
+backend/uploads/
+backend/results/
+data/
 
 # IDE / OS
 .vscode/
@@ -50,3 +50,6 @@ Thumbs.db
 *.synctex.gz
 *.toc
 *.log
+
+# Private evaluation keys (do not commit)
+results/revision/hashtag_eval_answer_key_DO_NOT_DISTRIBUTE.csv
